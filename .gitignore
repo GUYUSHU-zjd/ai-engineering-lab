@@ -18,3 +18,4 @@ yarn-error.log*
 # IDE
 .vscode/
 .idea/
+项目/店铺销售 - 时间序列预测/data/train.csv
