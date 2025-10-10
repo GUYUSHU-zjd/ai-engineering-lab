@@ -149,6 +149,14 @@ declare module 'astro:content' {
   data: InferEntrySchema<"blog">
 } & { render(): Render[".md"] };
 };
+"notes": Record<string, {
+  id: string;
+  slug: string;
+  body: string;
+  collection: "notes";
+  data: InferEntrySchema<"notes">;
+  render(): Render[".md"];
+}>;
 "projects": {
 "Excel销售数据仪表盘.md": {
 	id: "Excel销售数据仪表盘.md";
@@ -160,6 +168,13 @@ declare module 'astro:content' {
 "amazon-sales-analysis.md": {
 	id: "amazon-sales-analysis.md";
   slug: "amazon-sales-analysis";
+  body: string;
+  collection: "projects";
+  data: InferEntrySchema<"projects">
+} & { render(): Render[".md"] };
+"学生成绩表现分析与预测.md": {
+	id: "学生成绩表现分析与预测.md";
+  slug: "学生成绩表现分析与预测";
   body: string;
   collection: "projects";
   data: InferEntrySchema<"projects">

@@ -1,6 +1,7 @@
 ---
-// ✅ src/pages/projects/[slug].astro
+// src/pages/projects/[slug].astro
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, getRepoFileUrl } from '../../config/site';
 
 // ✅ 将 getCollection 移入 getStaticPaths
 export async function getStaticPaths() {
@@ -10,7 +11,7 @@ export async function getStaticPaths() {
     projects = await getCollection('projects');
   } catch (error) {
     console.warn('无法获取项目内容集合:', error.message);
-    return []; // 返回空数组，避免构建失败
+    return [];
   }
 
   return projects.map((project) => ({
@@ -36,10 +37,12 @@ if (project) {
 // ✅ 安全访问属性
 const title = project?.data?.title || '未命名项目';
 const description = project?.data?.description || '';
-const tools = project?.data?.tools || [];
+const tools = Array.isArray(project?.data?.tools) ? project.data.tools : [];
 const projectDate = project?.data?.date || project?.data?.pubDate;
 const githubUrl = project?.data?.githubUrl || project?.data?.github_url;
 const demoUrl = project?.data?.demoUrl || project?.data?.demo_url;
+const repoPath = project?.data?.repo_path;
+const notesPath = project?.data?.notes_path;
 const image = project?.data?.image;
 ---
 
@@ -47,13 +50,14 @@ const image = project?.data?.image;
   <article class="max-w-4xl mx-auto px-4 py-8">
     <!-- 项目头部 -->
     <header class="mb-8">
-      <!-- 项目图片 -->
+      <!-- 项目图片 - 修复：添加错误处理 -->
       {image && (
         <div class="mb-6 rounded-xl overflow-hidden shadow-md">
           <img 
             src={image} 
             alt={title}
             class="w-full h-64 object-cover"
+            onerror="this.src='/images/projects/default-project.jpg'; this.onerror=null;"
           />
         </div>
       )}
@@ -89,8 +93,8 @@ const image = project?.data?.image;
         )}
       </div>
       
-      <!-- 项目链接 -->
-      <div class="flex flex-wrap gap-4">
+      <!-- 项目链接 - 修复：使用配置的链接 -->
+      <div class="flex flex-wrap gap-4 mb-6">
         {githubUrl && (
           <a 
             href={githubUrl} 
@@ -105,17 +109,33 @@ const image = project?.data?.image;
           </a>
         )}
         
-        {demoUrl && (
+        {/* 新增仓库文件浏览器链接 */}
+        {repoPath && (
           <a 
-            href={demoUrl} 
+            href={getRepoFileUrl(repoPath)}
             target="_blank" 
             rel="noopener noreferrer"
-            class="inline-flex items-center px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+            class="inline-flex items-center px-4 py-2 border border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition-colors"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+            <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M4.72 3.22a.75.75 0 011.06 1.06L2.06 8l3.72 3.72a.75.75 0 11-1.06 1.06L.47 8.53a.75.75 0 010-1.06l4.25-4.25zm6.56 0a.75.75 0 10-1.06 1.06L13.94 8l-3.72 3.72a.75.75 0 101.06 1.06l4.25-4.25a.75.75 0 000-1.06l-4.25-4.25z"/>
             </svg>
-            查看在线演示
+            浏览项目文件
+          </a>
+        )}
+        
+        {/* 新增笔记链接 */}
+        {notesPath && (
+          <a 
+            href={getRepoFileUrl(notesPath)}
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="inline-flex items-center px-4 py-2 border border-purple-600 text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
+          >
+            <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.53.22l2.72 2.72a.75.75 0 01.22.53v8.75A2.5 2.5 0 0114.5 14h-8a.75.75 0 01-.53-.22L3.22 11.03a.75.75 0 01-.22-.53v-8z"/>
+            </svg>
+            相关笔记
           </a>
         )}
         

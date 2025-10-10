@@ -8,6 +8,8 @@ category: "电商分析"
 github_url: "https://github.com/GUYUSHU-zjd/data-analysis-projects/tree/main/亚马逊产品销售数据分析"
 demo_url: "" # 如果你有Tableau Public链接，可以放在这里
 image: "/images/projects/amazon-thumbnail.jpg" # 请将来添加一张缩略图
+repo_path: "项目/亚马逊产品销售数据分析/"  # 新增
+notes_path: ""  # 新增
 featured: true
 ---
 

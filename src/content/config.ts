@@ -28,10 +28,31 @@ const projectsCollection = defineCollection({
     image: z.string().optional(),
     featured: z.boolean().optional().default(false),
     author: z.string().optional(),
+    // 新增字段：链接到仓库中的具体路径
+    repo_path: z.string().optional().default(''),
+    notes_path: z.string().optional().default(''),
+    // 新增：项目在仓库中的类型（项目/笔记/等）
+    repo_type: z.enum(['project', 'notes', 'blog']).default('project'),
+  }),
+});
+
+// 新增笔记集合
+const notesCollection = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    date: z.coerce.date().optional(),
+    category: z.string(),
+    file_path: z.string(),
+    related_projects: z.array(z.string()).default([]),
+    tags: z.array(z.string()).default([]),
+    author: z.string().default('朱捷登'),
   }),
 });
 
 export const collections = {
   'blog': blogCollection,
   'projects': projectsCollection,
+  'notes': notesCollection,
 };

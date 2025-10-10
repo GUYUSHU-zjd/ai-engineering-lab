@@ -8,6 +8,8 @@ category: "销售分析"
 github_url: "https://github.com/GUYUSHU-zjd/data-analysis-projects/tree/main/Excel"
 demo_url: "" # 如果有在线Excel链接可以放在这里
 image: "/images/projects/amazon-thumbnail.jpg" # 请添加一张缩略图
+repo_path: "项目/月度成交报表和仪表盘(Excel)/"  # 新增
+notes_path: ""  # 新增
 featured: true
 slug: "excel-data-analysis"
 ---

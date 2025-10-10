@@ -2,6 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
+// 动态获取基础路径
+const baseUrl = import.meta.env.BASE_URL;
+
 // 使用 getCollection 获取项目数据
 const projects = await getCollection('projects');
 const featuredProjects = projects
@@ -15,8 +18,9 @@ const featuredProjects = projects
     <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">朱捷登</h1>
     <p class="text-xl md:text-2xl text-gray-600 mb-8">以数据清洗构建可信分析基础，驱动可视化决策的数据分析师</p>
     <div class="flex justify-center gap-4">
-      <a href="/projects" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">查看我的项目</a>
-      <a href="/about" class="border border-blue-600 text-blue-600 px-6 py-3 rounded-lg hover:bg-blue-50 transition-colors">关于我</a>
+      <!-- 修复：使用动态基础路径 -->
+      <a href={`${baseUrl}projects/`} class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">查看我的项目</a>
+      <a href={`${baseUrl}about/`} class="border border-blue-600 text-blue-600 px-6 py-3 rounded-lg hover:bg-blue-50 transition-colors">关于我</a>
     </div>
   </section>
 
@@ -25,7 +29,8 @@ const featuredProjects = projects
     <h2 class="text-2xl font-semibold text-gray-800 mb-8 border-l-4 border-blue-500 pl-4">精选项目</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {featuredProjects.map((project) => (
-        <a href={`/projects/${project.slug}`} class="group block hover:no-underline">
+        <!-- 修复：使用动态基础路径 -->
+        <a href={`${baseUrl}projects/${project.slug}/`} class="group block hover:no-underline">
           <div class="border border-gray-200 rounded-xl p-6 h-full transition-all duration-300 group-hover:shadow-lg group-hover:border-blue-300">
             <h3 class="text-xl font-semibold text-gray-800 group-hover:text-blue-600 mb-2">{project.data.title}</h3>
             <p class="text-gray-600 mb-4">{project.data.description}</p>
@@ -39,7 +44,8 @@ const featuredProjects = projects
       ))}
     </div>
     <div class="text-center mt-8">
-      <a href="/projects" class="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
+      <!-- 修复：使用动态基础路径 -->
+      <a href={`${baseUrl}projects/`} class="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
         查看所有项目
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -48,54 +54,11 @@ const featuredProjects = projects
     </div>
   </section>
 
-  <!-- 技能区域 - 使用简单列表替代图表 -->
-  <section class="mb-16">
-    <h2 class="text-2xl font-semibold text-gray-800 mb-8 border-l-4 border-blue-500 pl-4">技术栈</h2>
-    <div class="bg-white p-8 rounded-xl shadow-sm">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">Python (Pandas/NumPy)</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">90%</div>
-        </div>
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">Tableau</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">85%</div>
-        </div>
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">SQL</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">80%</div>
-        </div>
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">Excel</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">85%</div>
-        </div>
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">数据可视化</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">80%</div>
-        </div>
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">机器学习基础</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">65%</div>
-        </div>
-        <div class="flex items-center">
-          <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-          <span class="font-medium">前端开发</span>
-          <div class="ml-auto bg-gray-100 px-2 py-1 rounded text-sm">70%</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- 联系区域 -->
   <section class="bg-gray-50 rounded-2xl p-8 text-center">
     <h2 class="text-2xl font-semibold text-gray-800 mb-4">准备好开始合作了吗？</h2>
     <p class="text-gray-600 mb-6">如果您有数据分析需求或想要了解更多关于我的项目，请随时联系我。</p>
-    <a href="/contact" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors inline-block">联系我</a>
+    <!-- 修复：使用动态基础路径 -->
+    <a href={`${baseUrl}contact/`} class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors inline-block">联系我</a>
   </section>
 </BaseLayout>
