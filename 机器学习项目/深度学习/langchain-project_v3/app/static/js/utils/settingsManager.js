@@ -18,7 +18,7 @@ class SettingsManager {
             autoScroll: true,
             enterBehavior: 'send',
             fontSize: 16,
-            componentBgOpacity: 100,
+            componentOpacity: 100,
             saveHistory: true,
             dataCollection: false,
             apiKey: '',
@@ -129,10 +129,10 @@ class SettingsManager {
         }
         
         // 应用组件背景透明度
-        const componentBgOpacity = this.settings.componentBgOpacity;
-        if (componentBgOpacity !== undefined) {
+        const componentOpacity = this.settings.componentOpacity;
+        if (componentOpacity !== undefined) {
             // 将透明度值转换为0-1范围的小数
-            const opacityValue = componentBgOpacity / 100;
+            const opacityValue = componentOpacity / 100;
             document.documentElement.style.setProperty('--component-bg-opacity', opacityValue);
         } else {
             // 如果组件背景透明度设置无效，则使用默认值

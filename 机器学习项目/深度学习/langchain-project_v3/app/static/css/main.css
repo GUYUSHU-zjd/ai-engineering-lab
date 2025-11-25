@@ -76,6 +76,7 @@
 /* 背景样式 */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background: var(--background-color);
     color: var(--text-primary);
     transition: background-color 0.3s var(--easing), color 0.3s var(--easing);
     min-height: 100vh;
@@ -84,13 +85,11 @@ body {
     font-size: var(--default-font-size);
     /* 确保body不会影响滑块控件 */
     position: relative;
-    /* 使用背景透明度而非整体透明度 */
-    background-color: rgba(255, 255, 255, var(--component-bg-opacity));
 }
 
 /* 背景图案样式 */
 [data-background="default"] {
-    background: rgba(255, 255, 255, var(--component-bg-opacity));
+    background: var(--background-color);
 }
 
 .container {
@@ -115,7 +114,7 @@ body {
     box-sizing: border-box;
     position: relative;
     transform: translateZ(0);
-    /* 使用背景透明度而非整体透明度 */
+    /* 应用组件背景透明度，仅影响背景色 */
     background-color: rgba(248, 250, 252, var(--component-bg-opacity));
 }
 
@@ -185,7 +184,7 @@ input, select, textarea {
     font-size: 1rem; /* 使用固定值而不是变量，避免受根字体大小影响 */
     /* 添加盒模型设置，确保padding和border包含在元素宽度内 */
     box-sizing: border-box;
-    /* 使用背景透明度而非整体透明度 */
+    /* 应用组件背景透明度，仅影响背景色 */
     background-color: rgba(255, 255, 255, var(--component-bg-opacity));
 }
 
@@ -246,7 +245,7 @@ input[type="range"] {
 }
 
 ::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, var(--component-bg-opacity));
+    background: var(--background-color);
 }
 
 ::-webkit-scrollbar-thumb {
