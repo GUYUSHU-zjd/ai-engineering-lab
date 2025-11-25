@@ -1,0 +1,1 @@
+# 删除此文件，避免与项目根目录下的models/configs/model_paths.py产生冲突

@@ -1,0 +1,113 @@
+/* app/static/css/components/header.css */
+.header {
+    background: var(--surface-color);
+    color: var(--text-primary);
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+    transition: all 0.4s var(--easing);
+    border-bottom: 1px solid var(--border-color);
+    /* 添加定位上下文和层级，确保导航栏始终在正确位置 */
+    position: relative;
+    z-index: 100;
+    transform: translateZ(0);
+    /* 应用组件透明度 */
+    opacity: var(--component-opacity);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s var(--easing);
+    /* 确保logo不会被其他组件影响 */
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transform: translateZ(0);
+}
+
+.logo:hover {
+    transform: scale(1.03);
+}
+
+.nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    /* 确保导航不会被其他组件影响 */
+    position: relative;
+    z-index: 2;
+}
+
+.nav-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    transition: all 0.3s var(--easing);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* 确保导航链接不会被其他组件影响 */
+    position: relative;
+    z-index: 2;
+    transform: translateZ(0);
+    /* 应用组件透明度 */
+    opacity: var(--component-opacity);
+}
+
+.nav-link:hover {
+    color: var(--primary-color);
+    transform: translateY(-3px);
+}
+
+.nav-link.active {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .header {
+        padding: 0.75rem 0;
+        margin-bottom: 1rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .nav {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .logo {
+        font-size: 1.3rem;
+    }
+    
+    .nav-link {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+}

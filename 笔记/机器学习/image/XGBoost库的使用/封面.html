@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XGBoost封面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+        }
+        
+        .features {
+            flex: 1;
+            padding-right: 30px;
+        }
+        
+        .features h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .feature-list {
+            list-style-type: none;
+        }
+        
+        .feature-list li {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .feature-list li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #fdbb2d;
+        }
+        
+        .graphic {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .tree-diagram {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+        
+        .tree-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: pulse 3s infinite alternate;
+        }
+        
+        .node-1 {
+            top: 20px;
+            left: 120px;
+            animation-delay: 0s;
+        }
+        
+        .node-2 {
+            top: 120px;
+            left: 40px;
+            animation-delay: 0.3s;
+        }
+        
+        .node-3 {
+            top: 120px;
+            left: 200px;
+            animation-delay: 0.6s;
+        }
+        
+        .node-4 {
+            top: 220px;
+            left: 10px;
+            animation-delay: 0.9s;
+        }
+        
+        .node-5 {
+            top: 220px;
+            left: 80px;
+            animation-delay: 1.2s;
+        }
+        
+        .node-6 {
+            top: 220px;
+            left: 160px;
+            animation-delay: 1.5s;
+        }
+        
+        .node-7 {
+            top: 220px;
+            left: 230px;
+            animation-delay: 1.8s;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        .tree-connector {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            height: 2px;
+            transform-origin: left center;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .decoration {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            z-index: -1;
+        }
+        
+        .dec-1 {
+            top: -100px;
+            right: -50px;
+            width: 300px;
+            height: 300px;
+        }
+        
+        .dec-2 {
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+        }
+        
+        .dec-3 {
+            top: 50%;
+            right: 10%;
+            width: 150px;
+            height: 150px;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .features {
+                padding-right: 0;
+                margin-bottom: 40px;
+            }
+            
+            h1 {
+                font-size: 3.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="decoration dec-1"></div>
+        <div class="decoration dec-2"></div>
+        <div class="decoration dec-3"></div>
+        
+        <div class="header">
+            <h1>XGBoost</h1>
+            <div class="subtitle">从核心原理到工业级实战应用</div>
+        </div>
+        
+        <div class="content">
+            <div class="features">
+                <h2>核心特性</h2>
+                <ul class="feature-list">
+                    <li>梯度提升决策树优化实现</li>
+                    <li>正则化防止过拟合</li>
+                    <li>稀疏感知与缺失值自动处理</li>
+                    <li>并行计算与分布式训练</li>
+                    <li>二阶泰勒展开加速收敛</li>
+                    <li>多场景应用支持</li>
+                </ul>
+            </div>
+            
+            <div class="graphic">
+                <div class="tree-diagram">
+                    <!-- 决策树节点 -->
+                    <div class="tree-node node-1">根节点</div>
+                    <div class="tree-node node-2">特征A</div>
+                    <div class="tree-node node-3">特征B</div>
+                    <div class="tree-node node-4">叶节点</div>
+                    <div class="tree-node node-5">叶节点</div>
+                    <div class="tree-node node-6">叶节点</div>
+                    <div class="tree-node node-7">叶节点</div>
+                    
+                    <!-- 决策树连接线 -->
+                    <div class="tree-connector" style="width: 80px; top: 50px; left: 150px; transform: rotate(-30deg);"></div>
+                    <div class="tree-connector" style="width: 80px; top: 50px; left: 150px; transform: rotate(30deg);"></div>
+                    <div class="tree-connector" style="width: 80px; top: 150px; left: 70px; transform: rotate(-30deg);"></div>
+                    <div class="tree-connector" style="width: 80px; top: 150px; left: 70px; transform: rotate(30deg);"></div>
+                    <div class="tree-connector" style="width: 80px; top: 150px; left: 230px; transform: rotate(-30deg);"></div>
+                    <div class="tree-connector" style="width: 80px; top: 150px; left: 230px; transform: rotate(30deg);"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            机器学习 · 集成学习 · 梯度提升 · 实战应用
+        </div>
+    </div>
+</body>
+</html>

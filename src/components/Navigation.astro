@@ -1,20 +1,270 @@
 ---
 // src/components/Navigation.astro
-const baseUrl = import.meta.env.BASE_URL;
+import { makeUrl } from '../utils/paths';
+
+interface Props {
+  active: 'home' | 'projects' | 'contact' | 'about';
+}
+
+const { active } = Astro.props;
 ---
 
-<nav class="bg-white shadow-sm border-b border-gray-200">
-  <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-    <a href={`${baseUrl}`} class="text-xl font-bold text-gray-800">
-      数据分析作品集
-    </a>
-    
-    <div class="flex gap-6">
-      <!-- 所有链接使用动态基础路径 -->
-      <a href={`${baseUrl}`} class="text-gray-600 hover:text-blue-600">首页</a>
-      <a href={`${baseUrl}about/`} class="text-gray-600 hover:text-blue-600">关于</a>
-      <a href={`${baseUrl}projects/`} class="text-gray-600 hover:text-blue-600">项目</a>
-      <a href={`${baseUrl}blog/`} class="text-gray-600 hover:text-blue-600">博客</a>
+<nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 transition-colors duration-300">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex justify-between h-16">
+      <div class="flex">
+        <div class="flex-shrink-0 flex items-center">
+          <a href={makeUrl('/')} class="text-xl font-bold text-gray-800 dark:text-white transition-colors duration-300">朱捷登</a>
+        </div>
+        <div class="hidden sm:ml-12 sm:flex sm:space-x-8">
+          <a 
+            href={makeUrl('/')} 
+            class={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-all duration-300 ease-in-out transform hover:scale-105 ${
+              active === 'home' 
+                ? 'border-blue-500 text-gray-900 dark:text-white' 
+                : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+            }`}
+          >
+            首页
+          </a>
+          <a 
+            href={makeUrl('projects/')} 
+            class={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-all duration-300 ease-in-out transform hover:scale-105 ${
+              active === 'projects' 
+                ? 'border-blue-500 text-gray-900 dark:text-white' 
+                : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+            }`}
+          >
+            项目
+          </a>
+          <a 
+            href={makeUrl('contact/')} 
+            class={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-all duration-300 ease-in-out transform hover:scale-105 ${
+              active === 'contact' 
+                ? 'border-blue-500 text-gray-900 dark:text-white' 
+                : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+            }`}
+          >
+            联系
+          </a>
+        </div>
+      </div>
+      <div class="hidden sm:ml-6 sm:flex sm:items-center">
+        <!-- 主题切换按钮 -->
+        <button 
+          type="button"
+          class="p-2 rounded-full text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none transition-colors duration-300 theme-toggle"
+          aria-label="切换主题"
+          id="theme-toggle-desktop"
+        >
+          <svg class="h-6 w-6 hidden dark:block sun-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="h-6 w-6 dark:hidden moon-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+        <a 
+          href={makeUrl('contact/')} 
+          class="ml-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-md hover:shadow-lg btn-hover"
+        >
+          联系我
+        </a>
+      </div>
+      <div class="-mr-2 flex items-center sm:hidden">
+        <!-- 主题切换按钮 (移动端) -->
+        <button 
+          type="button"
+          class="p-2 mr-2 rounded-full text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none transition-colors duration-300 theme-toggle"
+          aria-label="切换主题"
+          id="theme-toggle-mobile"
+        >
+          <svg class="h-5 w-5 hidden dark:block sun-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="h-5 w-5 dark:hidden moon-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+        <!-- Mobile menu button -->
+        <button 
+          type="button"
+          class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-300 hover:text-gray-500 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors duration-300"
+          aria-expanded="false"
+          id="mobile-menu-button"
+        >
+          <span class="sr-only">打开主菜单</span>
+          <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="sm:hidden hidden transition-all duration-300 ease-in-out" id="mobile-menu">
+    <div class="pt-2 pb-3 space-y-1">
+      <a 
+        href={makeUrl('/')} 
+        class={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium transition-colors duration-300 ${
+          active === 'home' 
+            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-700 dark:text-blue-300' 
+            : 'border-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+        }`}
+      >
+        首页
+      </a>
+      <a 
+        href={makeUrl('projects/')} 
+        class={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium transition-colors duration-300 ${
+          active === 'projects' 
+            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-700 dark:text-blue-300' 
+            : 'border-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+        }`}
+      >
+        项目
+      </a>
+      <a 
+        href={makeUrl('contact/')} 
+        class={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium transition-colors duration-300 ${
+          active === 'contact' 
+            ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-700 dark:text-blue-300' 
+            : 'border-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+        }`}
+      >
+        联系
+      </a>
+    </div>
+    <div class="pt-4 pb-3 border-t border-gray-200 dark:border-gray-700">
+      <div class="flex items-center px-4">
+        <a 
+          href={makeUrl('contact/')} 
+          class="w-full px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors duration-300 text-center shadow btn-hover"
+        >
+          联系我
+        </a>
+      </div>
     </div>
   </div>
 </nav>
+
+<script is:inline>
+  // 初始化主题
+  function initTheme() {
+    const html = document.documentElement;
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    // 如果有保存的主题，使用保存的主题，否则使用系统偏好
+    const shouldUseDark = savedTheme === 'dark' || (!savedTheme && systemPrefersDark);
+    
+    if (shouldUseDark) {
+      html.classList.add('dark');
+    } else {
+      html.classList.remove('dark');
+    }
+    
+    // 更新图标显示
+    updateThemeIcons(shouldUseDark);
+  }
+  
+  // 切换主题
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isCurrentlyDark = html.classList.contains('dark');
+    const newThemeIsDark = !isCurrentlyDark;
+    
+    // 切换dark类
+    if (newThemeIsDark) {
+      html.classList.add('dark');
+    } else {
+      html.classList.remove('dark');
+    }
+    
+    // 保存主题设置
+    localStorage.setItem('theme', newThemeIsDark ? 'dark' : 'light');
+    
+    // 更新图标
+    updateThemeIcons(newThemeIsDark);
+  }
+  
+  // 更新主题图标显示
+  function updateThemeIcons(isDark) {
+    // 获取所有主题切换按钮中的图标
+    const sunIcons = document.querySelectorAll('.sun-icon');
+    const moonIcons = document.querySelectorAll('.moon-icon');
+    
+    sunIcons.forEach(icon => {
+      if (isDark) {
+        icon.classList.remove('hidden');
+      } else {
+        icon.classList.add('hidden');
+      }
+    });
+    
+    moonIcons.forEach(icon => {
+      if (isDark) {
+        icon.classList.add('hidden');
+      } else {
+        icon.classList.remove('hidden');
+      }
+    });
+  }
+  
+  // 绑定主题切换按钮事件
+  function bindThemeToggleEvents() {
+    const desktopToggle = document.getElementById('theme-toggle-desktop');
+    const mobileToggle = document.getElementById('theme-toggle-mobile');
+    
+    const handler = () => {
+      toggleTheme();
+    };
+    
+    if (desktopToggle) {
+      desktopToggle.addEventListener('click', handler);
+    }
+    
+    if (mobileToggle) {
+      mobileToggle.addEventListener('click', handler);
+    }
+  }
+  
+  // 移动端菜单切换功能
+  function bindMobileMenuEvents() {
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (mobileMenuButton && mobileMenu) {
+      mobileMenuButton.addEventListener('click', () => {
+        const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
+        mobileMenuButton.setAttribute('aria-expanded', !isExpanded);
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  }
+  
+  // 页面加载完成后执行初始化
+  document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    bindThemeToggleEvents();
+    bindMobileMenuEvents();
+  });
+  
+  // 监听系统主题变化
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      // 只有在使用自动模式时才响应系统主题变化
+      const savedTheme = localStorage.getItem('theme');
+      if (!savedTheme || savedTheme === 'auto') {
+        if (e.matches) {
+          document.documentElement.classList.add('dark');
+          updateThemeIcons(true);
+        } else {
+          document.documentElement.classList.remove('dark');
+          updateThemeIcons(false);
+        }
+      }
+    });
+  }
+</script>

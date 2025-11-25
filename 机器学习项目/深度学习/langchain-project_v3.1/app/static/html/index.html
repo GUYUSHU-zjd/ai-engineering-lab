@@ -1,0 +1,160 @@
+<!-- app/static/html/index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能对话 - AI助手</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- CSS 文件 -->
+    <link rel="stylesheet" href="/static/css/main.css?v=1.0">
+    <link rel="stylesheet" href="/static/css/components/header.css?v=1.0">
+    <link rel="stylesheet" href="/static/css/components/sidebar.css?v=1.0">
+    <link rel="stylesheet" href="/static/css/components/theme.css?v=1.0">
+    <link rel="stylesheet" href="/static/css/chat.css?v=1.0">
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <span>AI智能助手</span>
+                </a>
+                <nav class="nav">
+                    <a href="/" class="nav-link active">💬 智能对话</a>
+                    <a href="/settings" class="nav-link">⚙️ 个性设置</a>
+                    <a href="/models" class="nav-link">🧠 模型可视化</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="container">
+        <div class="chat-layout">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>💡 快速示例</h3>
+                    <div class="example-category">
+                        <h4>🌤️ 天气查询</h4>
+                        <button class="example-btn" data-query="北京天气怎么样？">北京天气</button>
+                        <button class="example-btn" data-query="上海今天的温度">上海温度</button>
+                        <button class="example-btn" data-query="广州湿度大吗？">广州湿度</button>
+                    </div>
+                    <div class="example-category">
+                        <h4>🔍 网络搜索</h4>
+                        <button class="example-btn" data-query="今天的热点新闻">今日热点</button>
+                        <button class="example-btn" data-query="人工智能最新发展">AI发展</button>
+                        <button class="example-btn" data-query="Python编程教程">Python教程</button>
+                    </div>
+                    <div class="example-category">
+                        <h4>🧮 数学计算</h4>
+                        <button class="example-btn" data-query="计算 125 * 8">简单计算</button>
+                        <button class="example-btn" data-query="解方程 x^2 - 5x + 6 = 0">解方程</button>
+                        <button class="example-btn" data-query="计算 sin(π/4)">三角函数</button>
+                    </div>
+                    <div class="example-category">
+                        <h4>📅 日期时间</h4>
+                        <button class="example-btn" data-query="今天是几号？">今天日期</button>
+                        <button class="example-btn" data-query="现在几点？">当前时间</button>
+                        <button class="example-btn" data-query="查看2025年11月的日历">查看日历</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 聊天区域 -->
+            <section class="chat-area">
+                <!-- 消息显示区域 -->
+                <div class="messages-container">
+                    <div class="welcome-message">
+                        <div class="welcome-content">
+                            <div class="welcome-icon">👋</div>
+                            <h2>您好！我是AI智能助手</h2>
+                            <p>我可以帮您查询天气、搜索网络信息、进行数学计算等。</p>
+                            <p>请在下方输入框中输入您的问题。</p>
+                        </div>
+                    </div>
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- 消息将在这里动态添加 -->
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="input-wrapper">
+                            <textarea 
+                                   id="message-input" 
+                                   placeholder="输入您的问题..." 
+                                   autocomplete="off"
+                                   maxlength="2000"></textarea>
+                            <button id="send-button" class="send-btn" disabled>
+                                <span class="send-icon">📤</span>
+                                发送
+                            </button>
+                        </div>
+                        <div class="input-hint">
+                            按 Enter 发送，Shift + Enter 换行
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 主题切换按钮 -->
+    <div class="theme-switcher">
+        <button class="theme-btn" id="theme-toggle">
+            <span class="theme-icon">🌙</span>
+        </button>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div class="typing-indicator" id="typing-indicator">
+        <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <span>AI正在思考...</span>
+    </div>
+
+    <!-- JavaScript 文件 -->
+    <script src="/static/js/utils/storage.js?v=1.0"></script>
+    <script src="/static/js/utils/settingsManager.js?v=1.0"></script>
+    <script src="/static/js/utils/theme.js?v=1.0"></script>
+    <script src="/static/js/utils/api.js?v=1.0"></script>
+    <script src="/static/js/chat.js?v=1.0"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化设置管理器
+            if (typeof SettingsManager !== 'undefined') {
+                SettingsManager.init();
+            }
+            
+            // 初始化主题系统
+            if (typeof ThemeSystem !== 'undefined') {
+                ThemeSystem.init();
+            }
+            
+            // 初始化API配置
+            if (typeof ApiClient !== 'undefined') {
+                ApiClient.init();
+            }
+            
+            // 初始化聊天界面
+            if (typeof ChatInterface !== 'undefined') {
+                ChatInterface.init();
+            }
+        });
+    </script>
+</body>
+</html>

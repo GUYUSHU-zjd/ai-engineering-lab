@@ -15,5 +15,6 @@ export default {
       },
     },
   },
+  darkMode: 'class', // 启用基于class的暗色主题
   plugins: [],
 }

@@ -1,0 +1,67 @@
+from pydantic_settings import BaseSettings
+from pydantic import Field, field_validator
+import logging
+
+class Settings(BaseSettings):
+    """应用配置设置 - Pydantic V2兼容版本"""
+    
+    # 应用配置
+    APP_NAME: str = "智能天气助手"
+    APP_VERSION: str = "1.0.0"
+    DEBUG: bool = Field(default=False, env="DEBUG")
+    
+    # API版本配置
+    API_VERSION: str = "v1"
+    API_VERSION_PREFIX: str = "/api/v1"
+    
+    # 和风天气配置
+    QWEATHER_API_KEY: str = Field(..., description="和风天气API密钥")
+    QWEATHER_API_HOST: str = Field(..., description="和风天气API主机")
+    
+    # 智谱AI配置
+    ZHIPUAI_API_KEY: str = Field(..., description="智谱AI API密钥")
+    ZHIPUAI_BASE_URL: str = Field("https://open.bigmodel.cn/api/paas/v4", description="智谱AI基础URL")
+    ZHIPUAI_MODEL: str = Field("glm-4-5-flash", description="智谱AI模型名称")
+    ZHIPUAI_TIMEOUT: int = Field(30, description="API请求超时时间")
+    ZHIPUAI_MAX_RETRIES: int = Field(3, description="最大重试次数")
+    
+    # 博查AI搜索配置
+    BOCHAI_API_KEY: str = Field(..., description="博查AI搜索API密钥")
+    BOCHAI_API_URL: str = Field("https://api.bochaai.com/v1/web-search", description="博查AI搜索URL")
+    
+    # API配置
+    API_PREFIX: str = "/api"
+    API_HOST: str = Field("0.0.0.0", env="API_HOST")
+    API_PORT: int = Field(8000, env="API_PORT")
+    
+    # 缓存配置
+    WEATHER_CACHE_TTL: int = Field(600, description="天气缓存TTL（秒）")
+    SEARCH_CACHE_TTL: int = Field(300, description="搜索缓存TTL（秒）")
+    
+    @field_validator("QWEATHER_API_KEY", "ZHIPUAI_API_KEY", "BOCHAI_API_KEY")
+    @classmethod
+    def validate_api_keys(cls, v: str) -> str:
+        """验证API密钥格式"""
+        if not v or len(v.strip()) < 10:
+            raise ValueError("API密钥不能为空且长度至少10位")
+        return v.strip()
+    
+    @field_validator("ZHIPUAI_TIMEOUT", "WEATHER_CACHE_TTL", "SEARCH_CACHE_TTL")
+    @classmethod
+    def validate_positive_numbers(cls, v: int) -> int:
+        """验证正整数字段"""
+        if v <= 0:
+            raise ValueError("必须为正整数")
+        return v
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+        case_sensitive = False
+
+# 全局配置实例
+settings = Settings()
+
+# 配置日志
+logging.basicConfig(level=logging.INFO if not settings.DEBUG else logging.DEBUG)
+logger = logging.getLogger(__name__)

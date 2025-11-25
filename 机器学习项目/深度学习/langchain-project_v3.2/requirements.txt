@@ -1,0 +1,50 @@
+# Core Framework
+fastapi>=0.104.1
+uvicorn[standard]>=0.24.0
+
+# LangChain Ecosystem (稳定版本)
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-core>=0.3.0
+langchain-openai>=0.2.0
+
+# LangGraph Ecosystem
+langgraph>=0.2.0
+langchain-cli>=0.0.15
+
+# AI/ML Services
+openai>=1.3.0
+zhipuai>=2.0.0  # 智谱AI官方SDK
+
+# HTTP Clients
+httpx>=0.25.0
+requests>=2.31.0
+
+# Web Scraping & Parsing
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+
+# Configuration & Validation
+pydantic>=2.5.0
+pydantic-settings>=2.0.3
+python-dotenv>=1.0.0
+
+# Utilities
+tenacity>=8.2.0
+tqdm>=4.65.0
+jinja2>=3.1.0
+python-multipart>=0.0.6
+sympy>=1.12  # 数学符号计算库
+
+# Security
+python-jose[cryptography]>=3.3.0  # WT支持
+passlib[bcrypt]>=1.7.4  # 密码哈希
+
+# Development
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+
+# Deep Learning
+torch>=1.13.0
+torchvision>=0.14.0
+Pillow>=9.0.0

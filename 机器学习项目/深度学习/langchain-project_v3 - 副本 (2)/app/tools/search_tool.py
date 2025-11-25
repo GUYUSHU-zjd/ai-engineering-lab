@@ -1,0 +1,84 @@
+# app/tools/search_tool.py
+from langchain.tools import BaseTool
+from typing import Optional, Type
+from pydantic import BaseModel, Field
+# 使用相对导入
+from ..services.search_service import search_service
+
+class SearchQueryInput(BaseModel):
+    """搜索查询输入参数"""
+    query: str = Field(..., description="搜索关键词，用于获取最新的网络信息、新闻、技术文档等")
+
+class SearchTool(BaseTool):
+    name: str = "web_search"
+    description: str = "搜索最新的网络信息，用于获取实时新闻、最新事件、技术文档、知识解答等"
+    args_schema: Type[BaseModel] = SearchQueryInput
+
+    def _run(self, query: str) -> str:
+        """同步执行搜索"""
+        try:
+            # 修改为异步调用
+            import asyncio
+            result = asyncio.run(search_service.search(query, max_results=3))
+            
+            if "error" in result:
+                return f"搜索失败: {result['error']}"
+            
+            results = result.get("results", [])
+            
+            if not results:
+                return "未找到相关搜索结果"
+            
+            # 格式化返回结果
+            formatted_results = []
+            for i, result in enumerate(results, 1):
+                title = result.get('title', '无标题')
+                snippet = result.get('snippet', '无摘要')
+                url = result.get('url', '')
+                site_name = result.get('site_name', '未知来源')
+                
+                formatted_result = f"{i}. {title}\n   来源: {site_name}\n   摘要: {snippet}"
+                if url:
+                    formatted_result += f"\n   链接: {url}"
+                
+                formatted_results.append(formatted_result)
+            
+            return "\n\n".join(formatted_results)
+            
+        except Exception as e:
+            return f"搜索时出错：{str(e)}"
+
+    async def _arun(self, query: str) -> str:
+        """异步执行搜索"""
+        try:
+            result = await search_service.search(query, max_results=3)
+            
+            if "error" in result:
+                return f"搜索失败: {result['error']}"
+            
+            results = result.get("results", [])
+            
+            if not results:
+                return "未找到相关搜索结果"
+            
+            # 格式化返回结果
+            formatted_results = []
+            for i, result in enumerate(results, 1):
+                title = result.get('title', '无标题')
+                snippet = result.get('snippet', '无摘要')
+                url = result.get('url', '')
+                site_name = result.get('site_name', '未知来源')
+                
+                formatted_result = f"{i}. {title}\n   来源: {site_name}\n   摘要: {snippet}"
+                if url:
+                    formatted_result += f"\n   链接: {url}"
+                
+                formatted_results.append(formatted_result)
+            
+            return "\n\n".join(formatted_results)
+            
+        except Exception as e:
+            return f"搜索时出错：{str(e)}"
+
+# 创建工具实例
+search_tool = SearchTool()

@@ -1,0 +1,430 @@
+// app/static/js/settings.js
+class SettingsApp {
+    constructor() {
+        this.currentSection = 'appearance';
+        this.settings = settingsManager.getAll();
+        this.init();
+    }
+
+    init() {
+        this.setupNavigation();
+        this.loadSettings();
+        this.setupEventListeners();
+        this.updateStorageInfo();
+    }
+
+    setupNavigation() {
+        // 导航项点击事件
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item) {
+                item.addEventListener('click', (e) => {
+                    const section = e.target.getAttribute('data-section');
+                    this.showSection(section);
+                });
+            }
+        });
+    }
+
+    showSection(sectionName) {
+        // 隐藏所有部分
+        document.querySelectorAll('.settings-section').forEach(section => {
+            if (section) {
+                section.classList.remove('active');
+            }
+        });
+        
+        // 移除所有导航项的激活状态
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item) {
+                item.classList.remove('active');
+            }
+        });
+        
+        // 显示选中部分
+        const targetSection = document.getElementById(sectionName);
+        if (targetSection) {
+            targetSection.classList.add('active');
+        }
+        
+        const navItem = document.querySelector(`[data-section="${sectionName}"]`);
+        if (navItem) {
+            navItem.classList.add('active');
+        }
+        
+        this.currentSection = sectionName;
+    }
+
+    loadSettings() {
+        // 主题设置
+        const themeSelect = document.getElementById('theme-select');
+        if (themeSelect) {
+            themeSelect.value = this.settings.theme || 'auto';
+        }
+        
+        const primaryColor = document.getElementById('primary-color');
+        if (primaryColor) {
+            primaryColor.value = this.settings.primaryColor || '#3b82f6';
+        }
+        
+        const backgroundSelect = document.getElementById('background-select');
+        if (backgroundSelect) {
+            backgroundSelect.value = this.settings.background || 'default';
+        }
+        
+        // 聊天设置
+        const messageSound = document.getElementById('message-sound');
+        if (messageSound) {
+            messageSound.value = this.settings.messageSound || 'none';
+        }
+        
+        const autoScroll = document.getElementById('auto-scroll');
+        if (autoScroll) {
+            autoScroll.checked = this.settings.autoScroll !== false; // 默认为true
+        }
+        
+        const enterBehavior = document.getElementById('enter-behavior');
+        if (enterBehavior) {
+            enterBehavior.value = this.settings.enterBehavior || 'send';
+        }
+        
+        const fontSize = document.getElementById('font-size');
+        if (fontSize) {
+            fontSize.value = this.settings.fontSize || 'medium';
+        }
+        
+        const historyLimit = document.getElementById('history-limit');
+        if (historyLimit) {
+            historyLimit.value = this.settings.historyLimit || 50;
+        }
+        
+        // 隐私设置
+        const saveHistory = document.getElementById('save-history');
+        if (saveHistory) {
+            saveHistory.checked = this.settings.saveHistory !== false; // 默认为true
+        }
+        
+        const dataCollection = document.getElementById('data-collection');
+        if (dataCollection) {
+            dataCollection.checked = this.settings.dataCollection === true;
+        }
+        
+        // API配置
+        const apiKey = document.getElementById('api-key');
+        if (apiKey) {
+            apiKey.value = this.settings.apiKey || '';
+        }
+        
+        this.applySettings();
+    }
+
+    setupEventListeners() {
+        // 主题设置
+        const themeSelect = document.getElementById('theme-select');
+        if (themeSelect) {
+            themeSelect.addEventListener('change', (e) => {
+                this.settings.theme = e.target.value;
+                settingsManager.saveSettings({ theme: e.target.value });
+                this.applyTheme();
+            });
+        }
+        
+        const primaryColor = document.getElementById('primary-color');
+        if (primaryColor) {
+            primaryColor.addEventListener('change', (e) => {
+                this.settings.primaryColor = e.target.value;
+                settingsManager.saveSettings({ primaryColor: e.target.value });
+                this.applyPrimaryColor();
+            });
+        }
+        
+        const backgroundSelect = document.getElementById('background-select');
+        if (backgroundSelect) {
+            backgroundSelect.addEventListener('change', (e) => {
+                this.settings.background = e.target.value;
+                settingsManager.saveSettings({ background: e.target.value });
+                this.applyBackground();
+            });
+        }
+        
+        const fontSize = document.getElementById('font-size');
+        if (fontSize) {
+            fontSize.addEventListener('change', (e) => {
+                this.settings.fontSize = e.target.value;
+                settingsManager.saveSettings({ fontSize: e.target.value });
+                this.applyFontSize();
+            });
+        }
+        
+        // 聊天设置
+        const messageSound = document.getElementById('message-sound');
+        if (messageSound) {
+            messageSound.addEventListener('change', (e) => {
+                this.settings.messageSound = e.target.value;
+                settingsManager.saveSettings({ messageSound: e.target.value });
+            });
+        }
+        
+        const autoScroll = document.getElementById('auto-scroll');
+        if (autoScroll) {
+            autoScroll.addEventListener('change', (e) => {
+                this.settings.autoScroll = e.target.checked;
+                settingsManager.saveSettings({ autoScroll: e.target.checked });
+            });
+        }
+        
+        const enterBehavior = document.getElementById('enter-behavior');
+        if (enterBehavior) {
+            enterBehavior.addEventListener('change', (e) => {
+                this.settings.enterBehavior = e.target.value;
+                settingsManager.saveSettings({ enterBehavior: e.target.value });
+            });
+        }
+        
+        const historyLimit = document.getElementById('history-limit');
+        if (historyLimit) {
+            historyLimit.addEventListener('change', (e) => {
+                const limit = parseInt(e.target.value) || 50;
+                this.settings.historyLimit = limit;
+                settingsManager.saveSettings({ historyLimit: limit });
+            });
+        }
+        
+        // 隐私设置
+        const saveHistory = document.getElementById('save-history');
+        if (saveHistory) {
+            saveHistory.addEventListener('change', (e) => {
+                this.settings.saveHistory = e.target.checked;
+                settingsManager.saveSettings({ saveHistory: e.target.checked });
+            });
+        }
+        
+        const dataCollection = document.getElementById('data-collection');
+        if (dataCollection) {
+            dataCollection.addEventListener('change', (e) => {
+                this.settings.dataCollection = e.target.checked;
+                settingsManager.saveSettings({ dataCollection: e.target.checked });
+            });
+        }
+        
+        const clearData = document.getElementById('clear-data');
+        if (clearData) {
+            clearData.addEventListener('click', () => {
+                this.clearData();
+            });
+        }
+        
+        // API配置
+        const apiKey = document.getElementById('api-key');
+        if (apiKey) {
+            apiKey.addEventListener('change', (e) => {
+                this.settings.apiKey = e.target.value;
+                settingsManager.saveSettings({ apiKey: e.target.value });
+            });
+        }
+        
+        // 关于页面
+        const exportData = document.getElementById('export-data');
+        if (exportData) {
+            exportData.addEventListener('click', () => {
+                this.exportData();
+            });
+        }
+        
+        const checkUpdate = document.getElementById('check-update');
+        if (checkUpdate) {
+            checkUpdate.addEventListener('click', () => {
+                this.checkUpdate();
+            });
+        }
+    }
+
+    applySettings() {
+        this.applyTheme();
+        this.applyPrimaryColor();
+        this.applyBackground();
+        this.applyFontSize();
+    }
+
+    applyTheme() {
+        const theme = this.settings.theme;
+        if (!theme) return;
+        
+        if (theme === 'auto') {
+            const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } else {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+        
+        // 更新主题切换按钮
+        this.updateThemeToggle();
+    }
+
+    applyPrimaryColor() {
+        const color = this.settings.primaryColor;
+        if (color) {
+            document.documentElement.style.setProperty('--primary-color', color);
+            // 计算深色版本
+            document.documentElement.style.setProperty('--primary-color-dark', this.shadeColor(color, -20));
+        }
+    }
+
+    // 辅助函数：调整颜色亮度
+    shadeColor(color, percent) {
+        let R = parseInt(color.substring(1, 3), 16);
+        let G = parseInt(color.substring(3, 5), 16);
+        let B = parseInt(color.substring(5, 7), 16);
+
+        R = Math.floor(R * (100 + percent) / 100);
+        G = Math.floor(G * (100 + percent) / 100);
+        B = Math.floor(B * (100 + percent) / 100);
+
+        R = (R < 255) ? R : 255;
+        G = (G < 255) ? G : 255;
+        B = (B < 255) ? B : 255;
+
+        R = Math.round(R);
+        G = Math.round(G);
+        B = Math.round(B);
+
+        const RR = ((R.toString(16).length === 1) ? "0" + R.toString(16) : R.toString(16));
+        const GG = ((G.toString(16).length === 1) ? "0" + G.toString(16) : G.toString(16));
+        const BB = ((B.toString(16).length === 1) ? "0" + B.toString(16) : B.toString(16));
+
+        return "#" + RR + GG + BB;
+    }
+
+    applyBackground() {
+        const background = this.settings.background;
+        if (background) {
+            document.documentElement.setAttribute('data-background', background);
+        }
+    }
+
+    applyFontSize() {
+        const fontSize = this.settings.fontSize;
+        if (fontSize) {
+            document.documentElement.setAttribute('data-font-size', fontSize);
+        }
+    }
+
+    updateThemeToggle() {
+        const theme = document.documentElement.getAttribute('data-theme');
+        const toggleBtn = document.getElementById('theme-toggle');
+        if (toggleBtn) {
+            const icon = toggleBtn.querySelector('.theme-icon');
+            if (icon) {
+                icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+        }
+    }
+
+    resetSettings() {
+        if (confirm('确定要重置所有设置吗？这将恢复到默认设置。')) {
+            settingsManager.saveSettings(settingsManager.getDefaultSettings());
+            this.settings = settingsManager.getAll();
+            this.loadSettings();
+            // 确保主题设置正确应用
+            settingsManager.applySettings();
+            alert('设置已重置为默认值');
+        }
+    }
+
+    clearData() {
+        if (confirm('确定要清除所有本地数据吗？这将删除所有聊天记录和设置。')) {
+            storage.clear();
+            settingsManager.saveSettings(settingsManager.getDefaultSettings());
+            this.settings = settingsManager.getAll();
+            this.loadSettings();
+            // 确保主题设置正确应用
+            settingsManager.applySettings();
+            alert('所有本地数据已清除');
+        }
+    }
+
+    exportData() {
+        const data = {
+            settings: this.settings,
+            chatHistory: storage.get('chat_history', []),
+            timestamp: new Date().toISOString()
+        };
+        
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataBlob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(dataBlob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `ai-assistant-export-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    checkUpdate() {
+        // 模拟检查更新过程
+        const checkUpdateBtn = document.getElementById('check-update');
+        const originalText = checkUpdateBtn.innerHTML;
+        checkUpdateBtn.innerHTML = '<span>🔄</span> 检查中...';
+        checkUpdateBtn.disabled = true;
+        
+        // 模拟网络请求
+        setTimeout(() => {
+            checkUpdateBtn.innerHTML = originalText;
+            checkUpdateBtn.disabled = false;
+            alert('当前已是最新版本');
+        }, 1500);
+    }
+
+    updateStorageInfo() {
+        const infoElement = document.getElementById('storage-info');
+        if (infoElement) {
+            try {
+                // 估算存储使用量
+                let totalBytes = 0;
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        totalBytes += (localStorage[key].length + key.length) * 2;
+                    }
+                }
+                
+                // 格式化字节显示
+                const formatBytes = (bytes) => {
+                    if (bytes === 0) return '0 Bytes';
+                    const k = 1024;
+                    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                };
+                
+                infoElement.textContent = formatBytes(totalBytes);
+            } catch (e) {
+                infoElement.textContent = '无法获取';
+            }
+        }
+        
+        // 更新系统信息中的主题模式显示
+        const themeInfoElements = document.querySelectorAll('.info-value');
+        if (themeInfoElements.length > 1) {
+            const themeInfoElement = themeInfoElements[1]; // 第二个info-value元素
+            const settings = this.settings;
+            if (settings.theme === 'auto') {
+                themeInfoElement.textContent = '自动';
+            } else if (settings.theme === 'dark') {
+                themeInfoElement.textContent = '暗色';
+            } else {
+                themeInfoElement.textContent = '亮色';
+            }
+        }
+    }
+}
+
+// 初始化设置应用
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        window.settingsApp = new SettingsApp();
+    } catch (error) {
+        console.error('Failed to initialize SettingsApp:', error);
+    }
+});

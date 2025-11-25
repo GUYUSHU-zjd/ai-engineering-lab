@@ -1,0 +1,46 @@
+/* app/static/css/components/theme.css */
+.theme-switcher {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.theme-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+
+.theme-btn:hover {
+    transform: scale(1.1) rotate(10deg);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.theme-btn:active {
+    transform: scale(0.95);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .theme-switcher {
+        bottom: 16px;
+        right: 16px;
+    }
+    
+    .theme-btn {
+        width: 48px;
+        height: 48px;
+        font-size: 1.2rem;
+    }
+}

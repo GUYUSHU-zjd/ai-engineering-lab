@@ -1,0 +1,135 @@
+[
+  {
+    "category": "数据分析",
+    "skills": [
+      {
+        "name": "Python",
+        "level": 90
+      },
+      {
+        "name": "Pandas",
+        "level": 85
+      },
+      {
+        "name": "NumPy",
+        "level": 80
+      },
+      {
+        "name": "Matplotlib",
+        "level": 75
+      },
+      {
+        "name": "Tableau",
+        "level": 70
+      },
+      {
+        "name": "MySQL",
+        "level": 75
+      }
+    ]
+  },
+  {
+    "category": "机器学习",
+    "skills": [
+      {
+        "name": "Scikit-learn",
+        "level": 80
+      },
+      {
+        "name": "XGBoost",
+        "level": 70
+      },
+      {
+        "name": "线性回归",
+        "level": 85
+      },
+      {
+        "name": "决策树",
+        "level": 80
+      },
+      {
+        "name": "随机森林",
+        "level": 75
+      },
+      {
+        "name": "逻辑回归",
+        "level": 80
+      },
+      {
+        "name": "K-means聚类",
+        "level": 70
+      },
+      {
+        "name": "PCA降维",
+        "level": 65
+      }
+    ]
+  },
+  {
+    "category": "深度学习",
+    "skills": [
+      {
+        "name": "PyTorch",
+        "level": 70
+      },
+      {
+        "name": "CNN",
+        "level": 65
+      },
+      {
+        "name": "RNN",
+        "level": 60
+      }
+    ]
+  },
+  {
+    "category": "大模型应用",
+    "skills": [
+      {
+        "name": "LangChain",
+        "level": 75
+      },
+      {
+        "name": "LLM基础",
+        "level": 80
+      },
+      {
+        "name": "NLP基础",
+        "level": 75
+      },
+      {
+        "name": "RAG",
+        "level": 70
+      },
+      {
+        "name": "Agent",
+        "level": 65
+      },
+      {
+        "name": "提示词工程",
+        "level": 80
+      }
+    ]
+  },
+  {
+    "category": "工程与部署",
+    "skills": [
+      {
+        "name": "FastAPI",
+        "level": 75
+      },
+      {
+        "name": "Docker",
+        "level": 70
+      },
+      {
+        "name": "Git",
+        "level": 80
+      },
+      {
+        "name": "Linux",
+        "level": 75
+      }
+    ]
+  }
+]
