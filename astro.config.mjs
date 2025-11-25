@@ -2,20 +2,42 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 
-// 根据环境动态设置 base 路径
-const isGitHubPages = process.env.GITHUB_PAGES === 'true';
-const base = isGitHubPages ? '/data-analysis-projects/' : '/';
+// 更可靠的环境检测
+const isGitHubPages = process.env.GITHUB_PAGES === 'true' || 
+                     process.env.NODE_ENV === 'production';
+
+// 动态设置基础路径
+const getBaseConfig = () => {
+  if (isGitHubPages) {
+    return {
+      base: '/data-analysis-projects/',
+      site: 'https://guyushu-zjd.github.io/data-analysis-projects/'
+    };
+  }
+  return {
+    base: '/',
+    site: 'http://localhost:4321'
+  };
+};
+
+const { base, site } = getBaseConfig();
 
 export default defineConfig({
   integrations: [tailwind()],
   base: base,
-  site: 'https://guyushu-zjd.github.io',
+  site: site,
   output: 'static',
   trailingSlash: 'always',
-  outDir: 'dist',
+  build: {
+    assets: 'assets',
+  },
   vite: {
     build: {
-      cssCodeSplit: false, // 禁用 CSS 代码分割
+      assetsDir: 'assets',
     },
   },
+  server: {
+    host: true,
+    port: 4321,
+  }
 });
