@@ -1,0 +1,32 @@
+# FastAPI 路由关键词
+fastapi
+fast api
+starlette
+pydantic
+uvicorn
+path parameter
+query parameter
+request body
+dependency injection
+depends
+middleware
+cors
+background tasks
+websocket
+router
+apirouter
+oath2
+jwt
+security
+openapi
+swagger
+redoc
+response model
+status code
+http exception
+file upload
+form data
+cookie
+header param
+lifespan
+asgi

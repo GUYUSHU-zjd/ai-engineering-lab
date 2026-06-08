@@ -1,0 +1,364 @@
+<!-- app/static/html/settings.html -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个性设置 - AI助手</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Design Tokens + 全局 -->
+    <link rel="stylesheet" href="/static/css/tokens.css?v=2.0">
+    <link rel="stylesheet" href="/static/css/main.css?v=2.0">
+    <!-- 组件 -->
+    <link rel="stylesheet" href="/static/css/components/header.css?v=2.0">
+    <link rel="stylesheet" href="/static/css/components/theme.css?v=2.0">
+    <!-- 设置页 -->
+    <link rel="stylesheet" href="/static/css/settings.css?v=2.0">
+</head>
+<body>
+    <!-- 头部导航容器 -->
+    <div id="header-container"></div>
+
+    <!-- 主内容区域 -->
+    <main class="container">
+        <div class="settings-layout">
+            <!-- 侧边栏导航 -->
+            <aside class="settings-sidebar glass">
+                <nav class="sidebar-nav">
+                    <button class="nav-item active" data-section="appearance">
+                        <span>🎨</span>
+                        <span>外观设置</span>
+                    </button>
+                    <button class="nav-item" data-section="chat">
+                        <span>💬</span>
+                        <span>聊天设置</span>
+                    </button>
+                    <button class="nav-item" data-section="privacy">
+                        <span>🔒</span>
+                        <span>隐私设置</span>
+                    </button>
+                    <button class="nav-item" data-section="api">
+                        <span>🔗</span>
+                        <span>API配置</span>
+                    </button>
+                    <button class="nav-item" data-section="about">
+                        <span>ℹ️</span>
+                        <span>关于</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- 设置内容区域 -->
+            <div class="settings-content glass">
+                <!-- 外观设置 -->
+                <section id="appearance" class="settings-section active">
+                    <h2>🎨 外观设置</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>🎨</span>
+                                <span>界面主题</span>
+                            </label>
+                            <select id="theme-select" class="setting-control">
+                                <option value="light">明亮主题</option>
+                                <option value="dark">暗黑主题</option>
+                                <option value="auto">自动切换</option>
+                            </select>
+                            <div class="setting-hint">选择应用的整体外观主题</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>🌈</span>
+                                <span>主题颜色</span>
+                            </label>
+                            <input type="color" id="primary-color" class="setting-control" value="#3b82f6">
+                            <div class="setting-hint">自定义应用的主题色</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>🖼️</span>
+                                <span>背景样式</span>
+                            </label>
+                            <select id="background-select" class="setting-control">
+                                <option value="default">默认</option>
+                                <option value="gradient">渐变</option>
+                                <option value="minimal">极简</option>
+                            </select>
+                            <div class="setting-hint">选择聊天背景样式</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>🔤</span>
+                                <span>字体大小</span>
+                            </label>
+                            <div class="font-size-control">
+                                <div class="font-size-slider-container">
+                                    <input type="range" id="font-size" class="font-size-slider" min="10" max="24" step="0.5" value="16">
+                                    <div class="font-size-range">
+                                        <span class="font-size-min">10</span>
+                                        <span class="font-size-current" id="font-size-value">16px (中等)</span>
+                                        <span class="font-size-max">24</span>
+                                    </div>
+                                </div>
+                                <div class="font-size-preview" id="font-size-preview">
+                                    预览文本 ABC abc 123
+                                </div>
+                            </div>
+                            <div class="setting-hint">调整界面字体大小</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>🔲</span>
+                                <span>组件透明度</span>
+                            </label>
+                            <div class="slider-container">
+                                <input type="range" id="component-opacity" class="setting-slider" min="50" max="100" step="1" value="100">
+                                <div class="slider-value" id="component-opacity-value">100%</div>
+                            </div>
+                            <div class="setting-hint">调整界面组件的透明度</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 聊天设置 -->
+                <section id="chat" class="settings-section">
+                    <h2>💬 聊天设置</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>⏎</span>
+                                <span>回车键行为</span>
+                            </label>
+                            <select id="enter-behavior" class="setting-control">
+                                <option value="send">发送消息</option>
+                                <option value="newline">换行</option>
+                            </select>
+                            <div class="setting-hint">设置回车键的功能</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>📜</span>
+                                <span>历史消息限制</span>
+                            </label>
+                            <input type="number" id="history-limit" class="setting-control" min="10" max="200" value="50">
+                            <div class="setting-hint">设置聊天历史消息的最大保存数量</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>⏬</span>
+                                <span>自动滚动</span>
+                            </label>
+                            <label class="setting-switch">
+                                <input type="checkbox" id="auto-scroll" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <div class="setting-hint">新消息到达时自动滚动到最底部</div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item full-width">
+                        <label class="setting-label">
+                            <span>👁️</span>
+                            <span>消息预览</span>
+                        </label>
+                        <div class="message-preview">
+                            <div class="preview-message preview-user-message">
+                                <div class="preview-avatar">👤</div>
+                                <div class="preview-content">
+                                    <div class="preview-text">你好，这是一个用户消息示例</div>
+                                </div>
+                            </div>
+                            <div class="preview-message preview-bot-message">
+                                <div class="preview-avatar">🤖</div>
+                                <div class="preview-content">
+                                    <div class="preview-text">你好！这是AI助手的回复示例</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 隐私设置 -->
+                <section id="privacy" class="settings-section">
+                    <h2>🔒 隐私设置</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>💾</span>
+                                <span>保存聊天历史</span>
+                            </label>
+                            <label class="setting-switch">
+                                <input type="checkbox" id="save-history" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <div class="setting-hint">在本地保存聊天历史记录</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>📊</span>
+                                <span>数据收集</span>
+                            </label>
+                            <label class="setting-switch">
+                                <input type="checkbox" id="data-collection">
+                                <span class="slider"></span>
+                            </label>
+                            <div class="setting-hint">当前版本未启用数据收集，此设置为预留项</div>
+                        </div>
+                        
+                        <div class="setting-item full-width">
+                            <label class="setting-label">
+                                <span>🧹</span>
+                                <span>清除数据</span>
+                            </label>
+                            <div style="display: flex; gap: 12px;">
+                                <button id="clear-data" class="btn-danger">
+                                    <span>🗑️</span>
+                                    清除所有数据
+                                </button>
+                                <button id="export-data" class="btn-secondary">
+                                    <span>📥</span>
+                                    导出数据
+                                </button>
+                            </div>
+                            <div class="setting-hint">清除或导出所有本地存储的数据和设置</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- API配置 -->
+                <section id="api" class="settings-section">
+                    <h2>🔗 API配置</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>🔑</span>
+                                <span>API密钥</span>
+                            </label>
+                            <input type="password" id="api-key" class="setting-control" placeholder="输入您的API密钥">
+                            <div class="setting-hint">客户端请求时将附带此密钥（需后端启用 GLOBAL_API_KEY 验证）</div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>📡</span>
+                                <span>服务状态</span>
+                            </label>
+                            <div class="service-status">
+                                <div class="status-item">
+                                    <span class="status-label">AI服务:</span>
+                                    <span class="status-value" id="ai-status">检查中...</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">网络:</span>
+                                    <span class="status-value" id="network-status">检查中...</span>
+                                </div>
+                            </div>
+                            <div class="setting-hint">当前服务连接状态</div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-actions">
+                        <button id="save-settings" class="btn-primary">
+                            <span>💾</span>
+                            保存设置
+                        </button>
+                        <button id="reset-settings" class="btn-secondary">
+                            <span>🔄</span>
+                            恢复默认
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 关于 -->
+                <section id="about" class="settings-section">
+                    <h2>ℹ️ 关于</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <h3>AI助手</h3>
+                            <p>基于LangChain和LangGraph构建的智能对话系统</p>
+                            <p>版本: v1.0.0</p>
+                            <button id="check-update" class="btn-secondary" style="margin-top: 12px;">
+                                <span>🔄</span>
+                                检查更新
+                            </button>
+                        </div>
+
+                        <div class="setting-item">
+                            <h3>技术栈</h3>
+                            <ul>
+                                <li>FastAPI</li>
+                                <li>LangChain</li>
+                                <li>LangGraph</li>
+                                <li>智谱AI GLM</li>
+                            </ul>
+                            <div class="setting-hint" style="margin-top: 12px;">
+                                本地存储用量: <strong id="storage-info">计算中...</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item full-width">
+                            <h3>功能特性</h3>
+                            <div class="features-grid">
+                                <div class="feature-item">
+                                    <span class="feature-icon">🌤️</span>
+                                    <span class="feature-text">天气查询</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-icon">🔍</span>
+                                    <span class="feature-text">网络搜索</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-icon">🧮</span>
+                                    <span class="feature-text">数学计算</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-icon">⏰</span>
+                                    <span class="feature-text">时间查询</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-icon">✍️</span>
+                                    <span class="feature-text">手写识别</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-icon">📈</span>
+                                    <span class="feature-text">销售预测</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- 主题切换按钮 -->
+    <div class="theme-switcher">
+        <button class="theme-btn" id="theme-toggle">
+            <span class="theme-icon">🌙</span>
+        </button>
+    </div>
+
+    <!-- JavaScript 文件 -->
+    <script src="/static/js/utils/storage.js?v=1.0"></script>
+    <script src="/static/js/utils/settingsManager.js?v=1.0"></script>
+    <script src="/static/js/utils/theme.js?v=1.0"></script>
+    <script src="/static/js/utils/api.js?v=1.0"></script>
+    <script src="/static/js/utils/componentLoader.js?v=1.0"></script>
+    <script src="/static/js/settings.js?v=1.0"></script>
+</body>
+</html>

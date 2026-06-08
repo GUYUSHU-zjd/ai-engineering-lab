@@ -193,3 +193,4 @@ async def sales_prediction_model_info_endpoint():
         })
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"获取模型信息失败: {str(e)}")
+

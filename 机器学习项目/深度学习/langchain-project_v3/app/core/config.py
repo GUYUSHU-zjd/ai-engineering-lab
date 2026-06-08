@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
 from pydantic import Field, field_validator
+from typing import Optional
 import logging
 
 class Settings(BaseSettings):
@@ -21,12 +22,12 @@ class Settings(BaseSettings):
     # 智谱AI配置
     ZHIPUAI_API_KEY: str = Field(..., description="智谱AI API密钥")
     ZHIPUAI_BASE_URL: str = Field("https://open.bigmodel.cn/api/paas/v4", description="智谱AI基础URL")
-    ZHIPUAI_MODEL: str = Field("glm-4-5-flash", description="智谱AI模型名称")
+    ZHIPUAI_MODEL: str = Field("glm-4.5-air", description="智谱AI模型名称")
     ZHIPUAI_TIMEOUT: int = Field(30, description="API请求超时时间")
     ZHIPUAI_MAX_RETRIES: int = Field(3, description="最大重试次数")
     
-    # 博查AI搜索配置
-    BOCHAI_API_KEY: str = Field(..., description="博查AI搜索API密钥")
+    # 博查AI搜索配置（可选）
+    BOCHAI_API_KEY: Optional[str] = Field(None, description="博查AI搜索API密钥")
     BOCHAI_API_URL: str = Field("https://api.bochaai.com/v1/web-search", description="博查AI搜索URL")
     
     # API配置
@@ -38,13 +39,21 @@ class Settings(BaseSettings):
     WEATHER_CACHE_TTL: int = Field(600, description="天气缓存TTL（秒）")
     SEARCH_CACHE_TTL: int = Field(300, description="搜索缓存TTL（秒）")
     
-    @field_validator("QWEATHER_API_KEY", "ZHIPUAI_API_KEY", "BOCHAI_API_KEY")
+    @field_validator("QWEATHER_API_KEY", "ZHIPUAI_API_KEY")
     @classmethod
-    def validate_api_keys(cls, v: str) -> str:
-        """验证API密钥格式"""
+    def validate_required_api_keys(cls, v: str) -> str:
+        """验证必需的API密钥格式"""
         if not v or len(v.strip()) < 10:
             raise ValueError("API密钥不能为空且长度至少10位")
         return v.strip()
+    
+    @field_validator("BOCHAI_API_KEY")
+    @classmethod
+    def validate_optional_api_key(cls, v: Optional[str]) -> Optional[str]:
+        """验证可选的API密钥格式"""
+        if v is not None and len(v.strip()) < 10:
+            raise ValueError("如果提供搜索API密钥，长度至少10位")
+        return v.strip() if v else None
     
     @field_validator("ZHIPUAI_TIMEOUT", "WEATHER_CACHE_TTL", "SEARCH_CACHE_TTL")
     @classmethod

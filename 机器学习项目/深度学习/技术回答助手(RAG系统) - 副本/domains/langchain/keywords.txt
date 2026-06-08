@@ -1,0 +1,39 @@
+# LangChain 路由关键词
+langchain
+langgraph
+langsmith
+lcel
+langchain expression language
+runnable
+runnablelambda
+runnablepassthrough
+chain
+retrievalqa
+conversationalretrievalchain
+agent
+agentexecutor
+tool
+create_tool
+structuredtool
+llmchain
+prompttemplate
+chatprompttemplate
+outputparser
+stroutputparser
+pydanticoutputparser
+documentloader
+textsplitter
+recursivecharactertextsplitter
+vectorstore
+chroma
+qdrant
+faiss
+embedding
+openaiembeddings
+huggingfaceembeddings
+memory
+conversationbuffer
+callback
+langsmith tracing
+hub
+langchain hub

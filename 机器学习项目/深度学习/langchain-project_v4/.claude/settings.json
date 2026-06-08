@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('app/api/endpoints.py'\\).read\\(\\)\\); print\\('endpoints.py: AST OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('app/agents/weather_agent_graph.py'\\).read\\(\\)\\); print\\('weather_agent_graph.py: AST OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('app/api/endpoints.py', encoding='utf-8'\\).read\\(\\)\\); print\\('endpoints.py OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('app/agents/weather_agent_graph.py', encoding='utf-8'\\).read\\(\\)\\); print\\('weather_agent_graph.py OK'\\)\")",
+      "Bash(npm create *)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('app/agents/weather_agent_graph.py', encoding='utf-8'\\).read\\(\\)\\); print\\('OK'\\)\")",
+      "Bash(where python *)",
+      "Read(//d/Anaconda/envs/langchain-env/**)",
+      "Read(//d/Anaconda/envs/langchain-env//**)"
+    ]
+  }
+}

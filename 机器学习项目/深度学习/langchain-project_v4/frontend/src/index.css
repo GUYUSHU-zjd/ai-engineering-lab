@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased;
+    background-attachment: fixed;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: -50% -30% 0 -30%;
+    width: 160%; height: 160%;
+    background:
+      radial-gradient(ellipse at 25% 25%, rgba(99,102,241,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 75% 60%, rgba(168,85,247,0.04) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-slate-300 dark:bg-slate-700 rounded; }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/60 dark:bg-slate-900/55 backdrop-blur-[16px]
+           border border-white/50 dark:border-white/10
+           shadow-[0_4px_24px_rgba(0,0,0,0.06)];
+  }
+  .glass-strong {
+    @apply bg-white/78 dark:bg-slate-900/72 backdrop-blur-[24px]
+           border border-white/50 dark:border-white/10
+           shadow-md;
+  }
+  .gradient-brand {
+    @apply bg-gradient-to-br from-primary-500 to-accent-500;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-br from-primary-500 to-accent-500 bg-clip-text text-transparent;
+  }
+}
+
+/* KaTeX overrides */
+.katex-display { overflow-x: auto; overflow-y: hidden; }
+.katex { font-size: 1.05em; }
+
+/* Markdown code blocks */
+pre code { @apply text-sm leading-relaxed; }
+code { @apply bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded text-sm font-mono; }
+pre { @apply bg-black/3 dark:bg-white/5 backdrop-blur rounded-lg p-3 overflow-x-auto my-2 border border-slate-200/50 dark:border-white/5; }
+pre code { @apply bg-transparent p-0; }
+
+/* Streaming cursor — soft pulse */
+@keyframes pulse-cursor {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.85); }
+}
+.stream-cursor {
+  display: inline-block;
+  width: 8px; height: 16px;
+  border-radius: 2px;
+  background: currentColor;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: pulse-cursor 1.2s ease-in-out infinite;
+  @apply text-slate-400 dark:text-slate-500;
+}

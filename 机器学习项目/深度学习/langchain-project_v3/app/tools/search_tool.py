@@ -11,12 +11,16 @@ class SearchQueryInput(BaseModel):
 
 class SearchTool(BaseTool):
     name: str = "web_search"
-    description: str = "搜索最新的网络信息，用于获取实时新闻、最新事件、技术文档、知识解答等"
+    description: str = "搜索最新的网络信息，用于获取实时新闻、最新事件、技术文档、知识解答等。如果搜索功能未配置，会返回友好提示。"
     args_schema: Type[BaseModel] = SearchQueryInput
 
     def _run(self, query: str) -> str:
         """同步执行搜索"""
         try:
+            # 检查搜索服务是否可用
+            if not search_service.is_available:
+                return "搜索功能当前不可用：未配置BOCHAI_API_KEY。系统仍可正常使用其他功能（天气查询、数学计算、时间查询、手写数字识别等）。"
+            
             # 修改为异步调用
             import asyncio
             result = asyncio.run(search_service.search(query, max_results=3))
@@ -51,6 +55,10 @@ class SearchTool(BaseTool):
     async def _arun(self, query: str) -> str:
         """异步执行搜索"""
         try:
+            # 检查搜索服务是否可用
+            if not search_service.is_available:
+                return "搜索功能当前不可用：未配置BOCHAI_API_KEY。系统仍可正常使用其他功能（天气查询、数学计算、时间查询、手写数字识别等）。"
+            
             result = await search_service.search(query, max_results=3)
             
             if "error" in result:

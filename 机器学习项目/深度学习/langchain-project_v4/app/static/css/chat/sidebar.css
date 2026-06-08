@@ -1,0 +1,83 @@
+/* ============================================================
+   chat/sidebar.css — 聊天页侧边栏（玻璃态 + 折叠分类）
+   ============================================================ */
+
+.sidebar {
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  height: 100%;
+  overflow-y: auto;
+  font-size: var(--font-size-sm);
+}
+
+.sidebar-section { margin-bottom: var(--space-md); }
+.sidebar-section:last-child { margin-bottom: 0; }
+
+.sidebar-section h3 {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-sm);
+  padding-left: 4px;
+}
+
+/* 折叠分类 */
+.example-category { margin-bottom: var(--space-sm); }
+.example-category:last-child { margin-bottom: 0; }
+
+.category-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.category-toggle:hover { color: var(--text-primary); }
+.category-toggle .toggle-icon {
+  font-size: 0.7em;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.example-category.open .toggle-icon { transform: rotate(90deg); }
+
+.category-items {
+  display: none;
+  padding-left: var(--space-sm);
+}
+.example-category.open .category-items { display: block; }
+
+/* 示例按钮 */
+.example-btn {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 3px;
+  text-align: left;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.example-btn:hover {
+  background: var(--glass-bg);
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+  transform: translateX(2px);
+}
+.example-btn:last-child { margin-bottom: 0; }
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+}

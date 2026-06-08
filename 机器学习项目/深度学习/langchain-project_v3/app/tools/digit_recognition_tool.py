@@ -1,3 +1,4 @@
+# app/tools/digit_recognition_tool.py
 """
 手写数字识别工具
 为LangChain智能体提供手写数字识别能力
@@ -8,6 +9,9 @@ import sys
 from typing import Type
 from pydantic import BaseModel, Field
 from langchain.tools import BaseTool
+import logging
+
+logger = logging.getLogger(__name__)
 
 # 添加项目根目录到Python路径
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -18,11 +22,8 @@ if project_root not in sys.path:
 try:
     from app.models.digit_recognition_model import get_digit_recognition_model
 except ImportError as e:
-    # 如果导入失败，尝试其他导入方式
-    import sys
-    import os
-    sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    from app.models.digit_recognition_model import get_digit_recognition_model
+    logger.error(f"导入模型失败: {e}")
+    get_digit_recognition_model = None
 
 class DigitRecognitionInput(BaseModel):
     """手写数字识别输入参数"""
@@ -45,6 +46,8 @@ class DigitRecognitionTool(BaseTool):
     - confidence: 识别置信度（0-1之间）
     - probabilities: 所有数字的预测概率列表
     
+    注意：如果模型文件未加载，此工具将不可用。
+    
     使用示例:
     {"image_path": "/path/to/digit_image.png"}
     """
@@ -53,12 +56,16 @@ class DigitRecognitionTool(BaseTool):
     def _run(self, image_path: str) -> str:
         """同步执行手写数字识别"""
         try:
+            # 检查模型是否可用
+            if get_digit_recognition_model is None:
+                return "手写数字识别功能当前不可用：模型模块未正确加载。您可以询问其他问题。"
+            
             # 获取模型实例
             model = get_digit_recognition_model()
             
             # 检查模型是否已加载
             if not (hasattr(model, 'model_loaded') and model.model_loaded):
-                return "错误: 模型未加载，请检查模型文件是否存在"
+                return "手写数字识别功能当前不可用：模型文件未找到或未正确加载。请确保模型文件位于 models/pretrained/lenet-5bt/ 目录下。"
             
             # 检查文件是否存在
             if not os.path.exists(image_path):
@@ -80,6 +87,7 @@ class DigitRecognitionTool(BaseTool):
             """.strip()
             
         except Exception as e:
+            logger.error(f"手写数字识别出错: {e}")
             return f"手写数字识别时出错：{str(e)}"
 
     async def _arun(self, image_path: str) -> str:

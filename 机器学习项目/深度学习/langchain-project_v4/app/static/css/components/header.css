@@ -1,0 +1,72 @@
+/* ============================================================
+   header.css — 毛玻璃导航栏
+   ============================================================ */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 10px 0;
+  margin-bottom: var(--space-md);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* Logo */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.logo:hover { opacity: 0.8; }
+
+/* 导航链接 */
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.nav-link:hover {
+  color: var(--text-primary);
+  background: var(--glass-bg);
+}
+.nav-link.active {
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .header { padding: 8px 0; }
+  .header-content { flex-direction: column; gap: var(--space-xs); }
+  .logo { font-size: var(--font-size-base); }
+  .nav-link { padding: 4px 10px; font-size: var(--font-size-xs); }
+}

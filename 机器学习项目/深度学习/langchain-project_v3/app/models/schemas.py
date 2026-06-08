@@ -1,4 +1,4 @@
-﻿# app/models/schemas.py
+# app/models/schemas.py
 from pydantic import BaseModel
 from typing import Optional
 
@@ -22,4 +22,6 @@ class WeatherResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
-    service: str
+    version: Optional[str] = None
+    components: Optional[dict] = None
+    service: Optional[str] = None  # 保持向后兼容

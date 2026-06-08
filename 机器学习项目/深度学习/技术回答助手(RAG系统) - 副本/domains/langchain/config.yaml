@@ -1,0 +1,68 @@
+domain:
+  id: langchain
+  name: LangChain 技术助手
+  description: 覆盖 LangChain 官方文档，支持 LCEL、Chain、Agent、RAG 等全部模块
+  icon: "🔗"
+  version: "1.0.0"
+
+documents:
+  paths:
+    - documents/*.md
+    - documents/*.html
+  exclude:
+    - documents/_*
+  chunk_strategy: parent_child
+  child_size: 512
+  parent_size: 2048
+  overlap: 128
+  preserve_code_blocks: true
+  detect_languages:
+    - python
+    - yaml
+    - json
+    - bash
+
+embedding:
+  provider: huggingface
+  model: BAAI/bge-small-en-v1.5
+  dimension: 384
+  batch_size: 32
+  device: cpu
+  normalize: true
+
+vector_store:
+  url: http://localhost:6333
+  collection: langchain_kb
+  distance: Cosine
+
+retrieval:
+  top_k: 20
+  final_k: 5
+  hybrid_enabled: true
+  bm25_weight: 0.3
+  fusion_method: rrf
+  rrf_k: 60
+  rerank_enabled: false
+  rerank_model: BAAI/bge-reranker-base
+  rerank_top_k: 10
+  hyde_enabled: false
+  hyde_temperature: 0.3
+  hyde_max_tokens: 512
+  relevance_threshold: 0.5
+
+generation:
+  provider: deepseek
+  model: deepseek-chat
+  api_key_env: DEEPSEEK_API_KEY
+  temperature: 0.1
+  max_tokens: 2048
+  top_p: 0.9
+  stream: true
+  system_prompt: prompts/system.yaml
+  verify_enabled: false
+
+cache:
+  enabled: true
+  redis_url: redis://localhost:6379/0
+  ttl_seconds: 3600
+  similarity_threshold: 0.92

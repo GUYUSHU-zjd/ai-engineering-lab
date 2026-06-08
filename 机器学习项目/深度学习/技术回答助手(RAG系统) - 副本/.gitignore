@@ -1,0 +1,44 @@
+# 环境变量（含密钥，绝对不能提交）
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# 缓存
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# BM25 索引文件（可重建）
+domains/*/bm25_index.pkl
+
+# Qdrant 本地模式存储
+domains/*/.qdrant_local/
+
+# 日志
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/

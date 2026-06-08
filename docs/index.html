@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>朱捷登 · AI 工程实验室</title>
+  <meta name="description" content="朱捷登的数据分析与AI项目作品集" />
+  <style>
+    /* ===== Reset & Variables ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-1: #3b82f6;
+      --accent-2: #8b5cf6;
+      --gradient: linear-gradient(135deg, #2563eb, #7c3aed);
+      --hero-gradient: linear-gradient(160deg, #eff6ff 0%, #f5f3ff 50%, #faf5ff 100%);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+      --shadow: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+      --shadow-lg: 0 20px 40px -10px rgba(0,0,0,.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.3s cubic-bezier(.4,0,.2,1);
+    }
+
+    .dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      --hero-gradient: linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+      --shadow: 0 4px 6px -1px rgba(0,0,0,.4);
+      --shadow-lg: 0 20px 40px -10px rgba(0,0,0,.5);
+    }
+
+    /* ===== Base ===== */
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ===== Container ===== */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .75rem 1.75rem; border-radius: 50px;
+      font-size: .95rem; font-weight: 600;
+      transition: all var(--transition); cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--gradient); color: #fff;
+      box-shadow: 0 4px 15px rgba(37,99,235,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,99,235,.45); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      padding: .5rem 1rem;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-hover); }
+
+    /* ===== Navbar ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transition: background var(--transition), border var(--transition);
+    }
+    .navbar .container {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      font-size: 1.2rem; font-weight: 700;
+      background: var(--gradient); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .nav-links { display: flex; align-items: center; gap: .25rem; }
+    .nav-links a { padding: .4rem 1rem; border-radius: 8px; font-size: .9rem; font-weight: 500; color: var(--text-secondary); transition: all var(--transition); }
+    .nav-links a:hover { color: var(--text); background: var(--surface-hover); }
+
+    .theme-toggle {
+      width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); transition: all var(--transition); margin-left: .5rem;
+    }
+    .theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
+    .theme-toggle svg { width: 18px; height: 18px; }
+    .dark .icon-sun { display: block; }
+    .dark .icon-moon { display: none; }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+
+    /* Mobile nav */
+    .mobile-menu-btn { display: none; background: none; border: none; cursor: pointer; color: var(--text); padding: .5rem; }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 60px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem; gap: .5rem; }
+      .mobile-menu-btn { display: block; }
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      background: var(--hero-gradient);
+      padding: 5rem 0 4rem;
+      transition: background var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -60%; right: -20%;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(37,99,235,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -30%; left: -10%;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,92,246,.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; display: flex; align-items: center; gap: 3rem; }
+    .hero-avatar {
+      width: 160px; height: 200px; object-fit: cover;
+      border-radius: 20px; box-shadow: var(--shadow-lg);
+      flex-shrink: 0;
+      border: 4px solid var(--surface);
+    }
+    .hero-text h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .5rem; }
+    .hero-text .tagline {
+      font-size: 1.2rem; color: var(--text-secondary); margin-bottom: .3rem;
+    }
+    .hero-text .subtitle { color: var(--text-secondary); font-size: 1rem; margin-bottom: 1.5rem; max-width: 500px; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .35rem 1rem; border-radius: 50px;
+      font-size: .85rem; font-weight: 500;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-secondary); margin-bottom: 1.25rem;
+    }
+    .hero-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+
+    @media (max-width: 768px) {
+      .hero { padding: 3rem 0 2.5rem; }
+      .hero-content { flex-direction: column; text-align: center; gap: 1.5rem; }
+      .hero-avatar { width: 130px; height: 165px; }
+      .hero-text h1 { font-size: 2rem; }
+      .hero-buttons { justify-content: center; }
+      .hero-text .subtitle { max-width: 100%; }
+    }
+
+    /* ===== Section ===== */
+    .section { padding: 4rem 0; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-size: 2rem; font-weight: 700; margin-bottom: .5rem; }
+    .section-header p { color: var(--text-secondary); font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
+
+    /* ===== Skill Cards ===== */
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+    .skill-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+      transition: all var(--transition); position: relative; overflow: hidden;
+    }
+    .skill-card:hover {
+      transform: translateY(-4px); box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .skill-card .icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 1rem;
+    }
+    .skill-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .25rem; }
+    .skill-card p { font-size: .85rem; color: var(--text-secondary); }
+    .skill-card .bar {
+      margin-top: .75rem; height: 5px; border-radius: 5px;
+      background: var(--border); overflow: hidden;
+    }
+    .skill-card .bar-fill {
+      height: 100%; border-radius: 5px;
+      background: var(--gradient); transition: width 1s ease;
+    }
+
+    /* ===== Project Cards ===== */
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .project-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem;
+      transition: all var(--transition);
+      display: flex; flex-direction: column; gap: .75rem;
+    }
+    .project-card:hover {
+      transform: translateY(-4px); box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .project-card .icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .project-card h3 { font-size: 1.15rem; font-weight: 700; }
+    .project-card p { font-size: .9rem; color: var(--text-secondary); flex: 1; }
+    .project-card .links { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .project-card .links a { font-size: .85rem; font-weight: 500; color: var(--primary); display: inline-flex; align-items: center; gap: .3rem; }
+    .project-card .links a:hover { text-decoration: underline; }
+
+    /* ===== CTA Section ===== */
+    .cta {
+      background: var(--gradient); color: #fff;
+      border-radius: 24px; padding: 3.5rem 2.5rem;
+      text-align: center; margin: 2rem 0;
+      position: relative; overflow: hidden;
+    }
+    .cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='1' fill='white' fill-opacity='.12'/%3E%3C/svg%3E");
+      opacity: .5;
+    }
+    .cta h2 { font-size: 2rem; font-weight: 700; margin-bottom: .75rem; position: relative; z-index: 1; }
+    .cta p { font-size: 1.1rem; opacity: .9; margin-bottom: 2rem; position: relative; z-index: 1; }
+    .cta .btn-white {
+      background: #fff; color: #2563eb; padding: .8rem 2rem; border-radius: 50px;
+      font-weight: 700; font-size: 1rem; display: inline-flex; align-items: center; gap: .5rem;
+      transition: all var(--transition); position: relative; z-index: 1;
+    }
+    .cta .btn-white:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+
+    /* ===== Footer ===== */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0; text-align: center;
+      color: var(--text-secondary); font-size: .9rem;
+      transition: border var(--transition);
+    }
+    .footer .links { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1rem; }
+    .footer .links a { color: var(--text-secondary); transition: color var(--transition); }
+    .footer .links a:hover { color: var(--primary); }
+
+    /* ===== Animations ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate {
+      animation: fadeUp .6s ease both;
+    }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+    .delay-4 { animation-delay: .4s; }
+
+    /* ===== Floating GitHub Button (mobile FAB) ===== */
+    .fab {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 90;
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .fab { display: block; }
+    }
+    .fab a {
+      display: flex; align-items: center; gap: .5rem;
+      background: #24292f; color: #fff; padding: .7rem 1.3rem;
+      border-radius: 50px; font-size: .9rem; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,.3);
+      transition: all var(--transition);
+    }
+    .fab a:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+    .fab svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="#" class="nav-logo">🤖 AI 工程实验室</a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div class="nav-links" id="navLinks">
+        <a href="#skills">技能</a>
+        <a href="#projects">项目</a>
+        <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab" target="_blank" rel="noopener">
+          📁 GitHub 仓库
+        </a>
+        <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <img class="hero-avatar animate" src="images/avatar.jpg" alt="朱捷登" />
+        <div class="hero-text">
+          <div class="hero-badge animate delay-1">
+            <span class="dot"></span> 开放求职中 · Open to Work
+          </div>
+          <h1 class="animate delay-1">朱捷登</h1>
+          <p class="tagline animate delay-2">数据分析师 & AI 工程师</p>
+          <p class="subtitle animate delay-2">
+            以数据清洗构建可信分析基础，驱动可视化决策。<br/>专注于 Python 数据分析、机器学习与 AI 应用开发。
+          </p>
+          <div class="hero-buttons animate delay-3">
+            <a href="#projects" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+              查看项目
+            </a>
+            <!-- ★ 核心按钮：切换到 GitHub 仓库视图 ★ -->
+            <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab" target="_blank" rel="noopener" class="btn btn-outline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+              GitHub 仓库视图
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Skills ===== -->
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="section-header">
+        <h2>🛠 技术能力</h2>
+        <p>全链路数据技术栈，从数据处理到模型部署</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="icon" style="background:#dbeafe;">🐍</div>
+          <h3>Python</h3>
+          <p>数据分析核心语言</p>
+          <div class="bar"><div class="bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#e0e7ff;">📊</div>
+          <h3>Pandas / NumPy</h3>
+          <p>数据处理与数值计算</p>
+          <div class="bar"><div class="bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#ede9fe;">🤖</div>
+          <h3>Scikit-learn</h3>
+          <p>经典机器学习算法</p>
+          <div class="bar"><div class="bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#fce7f3;">🧠</div>
+          <h3>PyTorch</h3>
+          <p>深度学习框架</p>
+          <div class="bar"><div class="bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#dcfce7;">📈</div>
+          <h3>Matplotlib / Tableau</h3>
+          <p>数据可视化</p>
+          <div class="bar"><div class="bar-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#fef3c7;">🔗</div>
+          <h3>LangChain / LLM</h3>
+          <p>大模型应用开发</p>
+          <div class="bar"><div class="bar-fill" style="width:78%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#f3e8ff;">🐳</div>
+          <h3>Docker / Git</h3>
+          <p>工程化与版本控制</p>
+          <div class="bar"><div class="bar-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="icon" style="background:#ffe4e6;">🗄</div>
+          <h3>MySQL</h3>
+          <p>数据库管理与查询</p>
+          <div class="bar"><div class="bar-fill" style="width:75%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Projects ===== -->
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <h2>📂 项目分类</h2>
+        <p>涵盖数据分析、机器学习、深度学习与工程实践</p>
+      </div>
+      <div class="projects-grid">
+        <div class="project-card">
+          <div class="icon" style="background:#dbeafe;">📊</div>
+          <h3>数据分析项目</h3>
+          <p>亚马逊销售分析、店铺时间序列预测、EDA 数据清洗入门、Excel 月度报表仪表盘</p>
+          <div class="links">
+            <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab/tree/main/数据分析项目" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              浏览项目
+            </a>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="icon" style="background:#e0e7ff;">🤖</div>
+          <h3>机器学习项目</h3>
+          <p>健康风险预测、波士顿房价回归、鸢尾花分类——从经典算法到实战应用</p>
+          <div class="links">
+            <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab/tree/main/机器学习项目" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              浏览项目
+            </a>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="icon" style="background:#ede9fe;">🧠</div>
+          <h3>深度学习项目</h3>
+          <p>电商销售预测、LangChain 应用开发——探索神经网络的实用场景</p>
+          <div class="links">
+            <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab/tree/main/机器学习项目/深度学习" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              浏览项目
+            </a>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="icon" style="background:#dcfce7;">🛠</div>
+          <h3>工程能力项目</h3>
+          <p>Music App (FastAPI)、和风天气 API 集成、搏查 AI 搜索——端到端工程实践</p>
+          <div class="links">
+            <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab/tree/main/工程能力项目" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              浏览项目
+            </a>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="icon" style="background:#fef3c7;">📚</div>
+          <h3>技术笔记</h3>
+          <p>Python 三剑客（NumPy/Pandas/Matplotlib）、机器学习算法推导与数学基础</p>
+          <div class="links">
+            <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab/tree/main/笔记" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              浏览笔记
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ★ 核心切换区域 ===== -->
+  <div class="container">
+    <div class="cta">
+      <h2>🔍 想直接查看源代码？</h2>
+      <p>
+        这个精美的展示页面只是冰山一角。<br/>
+        点击下方按钮，切换到 GitHub 原生视图，浏览完整的项目代码、笔记和数据文件。
+      </p>
+      <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab" target="_blank" rel="noopener" class="btn-white">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+        切换到 GitHub 仓库视图 →
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="links">
+        <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab" target="_blank" rel="noopener">📁 GitHub 仓库</a>
+        <a href="https://github.com/GUYUSHU-zjd" target="_blank" rel="noopener">👤 个人主页</a>
+        <a href="mailto:zjd3255768319@163.com">📧 邮箱联系</a>
+      </div>
+      <p>© 2025 朱捷登 · AI 工程实验室 · Powered by GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- ===== Floating Action Button (mobile) ===== -->
+  <div class="fab">
+    <a href="https://github.com/GUYUSHU-zjd/ai-engineering-lab" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+      查看源码
+    </a>
+  </div>
+
+  <!-- ===== Scripts ===== -->
+  <script>
+    // Theme toggle
+    (function() {
+      const html = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      const saved = localStorage.getItem('theme');
+
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        html.classList.add('dark');
+      }
+
+      toggle.addEventListener('click', () => {
+        html.classList.toggle('dark');
+        localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+      });
+
+      // Mobile menu
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+      document.querySelectorAll('#navLinks a').forEach(link => {
+        link.addEventListener('click', () => navLinks.classList.remove('open'));
+      });
+    })();
+  </script>
+</body>
+</html>

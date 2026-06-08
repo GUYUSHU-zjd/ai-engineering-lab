@@ -2,6 +2,7 @@
 """
 异步搜索服务
 集成博查AI搜索API，提供网页搜索和内容摘要功能
+支持优雅降级：当API不可用时返回友好提示
 """
 
 import logging
@@ -21,19 +22,27 @@ class SearchService:
         self.api_key = settings.BOCHAI_API_KEY
         self.api_url = settings.BOCHAI_API_URL
         
+        # 检查API密钥是否配置
         if not self.api_key:
-            raise ValueError("请在.env文件中设置BOCHAI_API_KEY")
+            logger.warning("未配置BOCHAI_API_KEY，搜索功能将不可用")
+            self.is_available = False
+        else:
+            self.is_available = True
+            self.headers = {
+                'Authorization': f'Bearer {self.api_key}',
+                'Content-Type': 'application/json'
+            }
         
-        self.headers = {
-            'Authorization': f'Bearer {self.api_key}',
-            'Content-Type': 'application/json'
-        }
         self.cache: Dict[str, Dict] = {}
         self.cache_ttl = settings.SEARCH_CACHE_TTL
-        logger.info("搜索服务初始化完成")
+        logger.info(f"搜索服务初始化完成，可用状态: {self.is_available}")
     
     async def _safe_request(self, payload: Dict) -> Optional[Dict]:
         """异步安全的API请求处理"""
+        # 如果API密钥未配置，直接返回错误
+        if not self.is_available:
+            return {"error": "搜索功能未配置，请在.env文件中设置BOCHAI_API_KEY"}
+        
         cache_key = json.dumps(payload, sort_keys=True)
         # 检查缓存是否存在且未过期
         if cache_key in self.cache:

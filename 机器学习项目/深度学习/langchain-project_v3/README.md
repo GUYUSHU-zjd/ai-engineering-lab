@@ -265,10 +265,89 @@ python app/test/test_deep_learning_models.py
 ### 集成测试
 运行全阶段集成测试：
 
-```bash
+```
 # 运行全阶段测试（包括新添加的手写数字识别功能）
 python app/test/test_all_phases.py
 ```
+
+### 完整测试流程
+
+#### 方法1：单元测试（无需启动服务）
+
+```bash
+# 运行全阶段测试
+python app/test/test_all_phases.py
+```
+
+**注意**：
+- 此方法测试核心功能和服务层
+- API端点测试会失败（因为服务未启动），这是正常的
+- 重点关注前四个阶段的测试结果
+
+#### 方法2：集成测试（需要启动服务）
+
+```bash
+# 终端1：启动FastAPI服务
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# 等待服务启动完成（看到 "Application startup complete"）
+
+# 终端2：运行测试
+python app/test/test_all_phases.py
+```
+
+**预期结果**：
+- ✅ 所有27个测试都应该通过
+- 通过率应达到 100%
+
+### 常见问题
+
+#### Q1: 智谱AI API返回429错误（速率限制）
+
+**现象**：
+```
+HTTP 429 - {'code': '1113', 'message': '余额不足或无可用资源包,请充值。'}
+```
+
+**原因**：
+- 免费模型有请求频率限制（通常每分钟几次）
+- 短时间内多次调用会触发限流
+
+**解决方案**：
+
+1. **系统已自动处理**：
+   - 实现了智能重试机制（最多3次，指数退避）
+   - 添加了响应缓存（5分钟内相同问题直接返回缓存）
+   - 提供降级响应（LLM完全不可用时给出友好提示）
+
+2. **手动优化**：
+   ```env
+   # .env 文件中调整配置
+   ZHIPUAI_MODEL=glm-4-5-flash  # 使用免费模型
+   ZHIPUAI_MAX_RETRIES=5        # 增加重试次数
+   ZHIPUAI_TIMEOUT=30           # 增加超时时间
+   ```
+
+3. **测试时避免频繁调用**：
+   - 两次测试之间等待至少10秒
+   - 或使用不同的问题进行测试
+
+4. **长期方案**：
+   - 申请智谱AI开发者配额提升
+   - 或考虑使用付费套餐获得更高配额
+
+#### Q2: API端点测试显示"连接被拒绝"
+
+**原因**：FastAPI服务未启动
+
+**解决**：先运行 `uvicorn app.main:app --reload`，再执行测试
+
+#### Q3: 天气工具返回错误
+
+**检查**：
+- 确认 `QWEATHER_API_KEY` 已正确配置
+- 确认城市名称拼写正确
+- 查看日志了解详细错误信息
 
 ### 测试内容
 测试套件包括以下内容：
@@ -407,4 +486,346 @@ ENABLE_DETAILED_LOGGING=False
 4. **异步处理**：基于异步框架，支持高并发请求处理
 5. **容器化部署**：支持Docker容器化部署，便于微服务架构集成
 
-详细集成指南请参考 [API 使用指南](docs/api_guide.md)。
+详细集成指南请参考 [API 使用指南](docs/api_guide.md).
+
+# 智能天气助手
+
+基于LangChain、FastAPI和深度学习模型构建的智能天气查询系统。该系统集成了天气查询、网络搜索和手写数字识别等多种功能。
+
+## 功能特性
+
+- 🤖 智能对话：基于LangChain和智谱AI的智能对话系统
+- ☁️ 天气查询：集成和风天气API，提供实时天气和预报信息
+- 🔍 网络搜索：**可选功能** - 集成博查AI搜索API（如未配置，系统仍可正常使用其他功能）
+- 🧮 数学计算：支持基础运算、方程求解、统计分析等
+- ⏰ 时间查询：提供当前时间和日期信息
+- 🧠 深度学习：集成手写数字识别模型（LeNet-5bt）
+- 🌐 前端界面：现代化的Web界面，支持深色模式和个性化设置
+
+## 项目结构
+
+```
+├── app/                    # 应用核心代码
+│   ├── agents/            # 智能体实现
+│   ├── api/               # API端点
+│   ├── core/              # 核心配置和工具
+│   ├── models/            # 模型相关代码
+│   ├── services/          # 业务服务
+│   ├── static/            # 静态资源
+│   ├── test/              # 测试代码
+│   └── tools/             # 工具实现
+├── models/                # 预训练模型和配置
+│   ├── configs/           # 模型配置
+│   └── pretrained/        # 预训练模型文件
+├── docs/                  # 文档
+├── requirements.txt       # 依赖包列表
+└── environment.yml        # Conda环境配置
+```
+
+## 安装和运行
+
+### 环境要求
+
+- Python 3.8+
+- PyTorch
+- 其他依赖见 requirements.txt
+
+### 安装步骤
+
+1. 克隆项目：
+   ```bash
+   git clone <项目地址>
+   cd langchain-project_v3
+   ```
+
+2. 安装依赖：
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. 配置环境变量：
+   复制 [.env.example](file://d:/GitHub-xiangmu/data-analysis-projects/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/langchain-project_v3/.env.example) 文件为 [.env](file://d:/GitHub-xiangmu/data-analysis-projects/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/langchain-project_v3/.env) 并填写相应API密钥
+   
+   **必需配置：**
+   - `QWEATHER_API_KEY`: 和风天气API密钥
+   - `ZHIPUAI_API_KEY`: 智谱AI API密钥
+   
+   **可选配置：**
+   - `BOCHAI_API_KEY`: 博查AI搜索API密钥（如不配置，搜索功能将不可用，但不影响其他功能）
+
+4. 运行应用：
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+
+## 核心功能说明
+
+### 智能体架构设计
+
+本系统采用**以LLM为核心、工具为增强**的优雅降级架构：
+
+```
+┌─────────────────────────────────────┐
+│     智谱AI LLM（核心，始终可用）      │
+└──────────────┬──────────────────────┘
+               │
+    ┌──────────┼──────────┬──────────┬──────────┐
+    │          │          │          │          │
+  数学计算   时间查询  天气查询   网络搜索  手写识别
+  (必需)     (必需)   (可选)    (可选)   (可选)
+```
+
+**设计原则：**
+
+1. **LLM对话是核心**：智谱AI的GLM模型提供基础对话能力，始终可用
+2. **外部工具是增强**：天气、搜索等工具通过API调用扩展LLM能力
+3. **动态检测可用性**：启动时自动检查各工具的依赖配置
+4. **优雅降级策略**：工具不可用时，LLM使用自身知识回答
+
+**工作流程：**
+
+```
+用户提问
+  ↓
+LLM分析意图
+  ↓
+需要工具？
+  ├─ 是 → 工具可用？
+  │        ├─ 是 → 调用工具 → 返回结果
+  │        └─ 否 → LLM用自身知识回答
+  └─ 否 → LLM直接回答
+```
+
+### 工具分类与状态
+
+#### ✅ 必需工具（无需外部API）
+
+1. **数学计算工具** (`math_tool`)
+   - 支持基础运算、方程求解、统计分析
+   - 状态：始终可用
+   - 依赖：sympy库
+
+2. **时间查询工具** (`time_tool`)
+   - 获取当前时间和日期
+   - 状态：始终可用
+   - 依赖：无
+
+#### ⚠️ 可选工具（需要API配置）
+
+3. **天气查询工具** (`weather_tool`)
+   - 查询实时天气和天气预报
+   - 状态：取决于 `QWEATHER_API_KEY` 配置
+   - 不可用时：LLM会用自身知识回答一般天气问题
+
+4. **网络搜索工具** (`web_search`)
+   - 搜索最新网络信息
+   - 状态：取决于 `BOCHAI_API_KEY` 配置
+   - 不可用时：LLM会用训练数据中的知识回答
+
+5. **手写数字识别工具** (`digit_recognition_tool`)
+   - 基于LeNet-5bt深度学习模型
+   - 状态：取决于模型文件是否存在
+   - 不可用时：提示用户上传模型文件
+
+### 配置要求
+
+**必需配置（系统启动必须）：**
+```env
+# 智谱AI配置 - LLM核心
+ZHIPUAI_API_KEY=your_zhipuai_api_key_here
+```
+
+**可选配置（增强功能）：**
+```env
+# 和风天气配置 - 天气查询工具
+QWEATHER_API_KEY=your_qweather_api_key_here
+
+# 博查AI搜索配置 - 网络搜索工具
+BOCHAI_API_KEY=your_bochai_api_key_here
+```
+
+### 运行示例
+
+**场景1：仅配置LLM（最小化运行）**
+```bash
+# .env 中只配置 ZHIPUAI_API_KEY
+uvicorn app.main:app --reload
+```
+- ✅ LLM对话正常
+- ✅ 数学计算、时间查询可用
+- ⚠️ 天气、搜索、手写识别不可用
+- 💡 LLM会用自身知识回答所有问题
+
+**场景2：配置全部工具（完整功能）**
+```bash
+# .env 中配置所有API密钥
+uvicorn app.main:app --reload
+```
+- ✅ 所有功能可用
+- ✅ LLM会智能选择调用工具或使用自身知识
+
+**场景3：部分工具可用**
+```bash
+# .env 中配置 ZHIPUAI_API_KEY 和 QWEATHER_API_KEY
+uvicorn app.main:app --reload
+```
+- ✅ LLM对话、数学、时间、天气可用
+- ⚠️ 搜索、手写识别不可用
+- 💡 系统自动调整，不影响正常使用
+
+### 查询工具状态
+
+您可以通过API查询当前可用的工具：
+
+```bash
+curl http://localhost:8000/api/v1/tools/status
+```
+
+返回示例：
+```json
+{
+  "llm_core": {
+    "provider": "智谱AI (ZhipuAI)",
+    "model": "glm-4",
+    "status": "available"
+  },
+  "available_tools": [
+    {"name": "math_calculation", "available": true},
+    {"name": "get_time", "available": true},
+    {"name": "get_weather", "available": true}
+  ],
+  "unavailable_tools": [
+    {
+      "name": "web_search",
+      "available": false,
+      "reason": "BOCHAI_API_KEY未配置"
+    }
+  ],
+  "note": "工具不可用时，LLM将使用自身知识回答问题"
+}
+```
+
+## 未来拓展方向
+
+### 1. 缓存机制的优化
+
+当前版本未启用缓存功能，但代码中已预留了缓存接口。未来可以通过集成Redis来实现多层缓存机制，提升系统性能和用户体验。
+
+#### 实施方案：
+
+1. **安装Redis服务器**：
+   - Windows: `choco install redis` 或从官网下载
+   - Linux: `sudo apt install redis-server`
+   - macOS: `brew install redis`
+
+2. **配置Redis连接**：
+   在[.env](file://d:/GitHub-xiangmu/data-analysis-projects/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/langchain-project_v3/.env)文件中添加Redis配置：
+   ```
+   REDIS_ENABLED=true
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
+   REDIS_DB=0
+   REDIS_PASSWORD=
+   ```
+
+3. **安装Redis依赖**：
+   ```bash
+   pip install redis
+   ```
+
+4. **启用缓存功能**：
+   在[app/core/cache.py](file://d:/GitHub-xiangmu/data-analysis-projects/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/langchain-project_v3/app/core/cache.py)中替换占位符实现为实际的Redis客户端实现。
+
+#### 缓存应用场景：
+
+1. **天气查询缓存**：
+   - 缓存天气API查询结果，减少重复请求
+   - 设置合理的过期时间（如30分钟）
+
+2. **手写数字识别缓存**：
+   - 基于图像内容哈希缓存识别结果
+   - 相同图像无需重复推理
+
+3. **对话历史缓存**：
+   - 服务器端缓存用户对话历史
+   - 支持跨设备同步
+
+4. **搜索结果缓存**：
+   - 缓存常见问题的搜索结果
+   - 提高响应速度
+
+#### 多级缓存策略：
+
+```
+[浏览器缓存] → [应用级缓存(Redis)] → [源服务]
+```
+
+#### 智能缓存策略：
+
+- **LRU(最近最少使用)**：适用于大多数场景
+- **TTL(生存时间)**：适用于时效性数据
+- **缓存预热**：预加载热点数据
+- **缓存失效通知**：及时更新过期数据
+
+### 2. 模型优化
+
+- 集成更多深度学习模型
+- 实现模型版本管理
+- 添加模型性能监控
+
+### 3. 用户系统
+
+- 用户账户管理
+- 个性化设置保存
+- 对话历史云端同步
+
+### 4. 部署优化
+
+- Docker容器化部署
+- Kubernetes集群部署
+- 负载均衡和高可用
+
+## 项目特点
+
+- 🏗️ 模块化设计，易于扩展和维护
+- 🔧 完整的测试体系，确保代码质量
+- 📚 详细的文档和注释
+- 🎨 现代化的前端界面
+- 🛡️ 完善的错误处理机制
+- ⚡ **优雅降级**：部分功能不可用时，系统仍能正常运行
+
+## 技术栈
+
+- 后端：FastAPI、LangChain、PyTorch
+- 前端：HTML5、CSS3、JavaScript ES6+
+- 部署：Uvicorn
+- 数据库：（可选）Redis用于缓存
+- 工具：Git、Conda、Pip
+
+## 常见问题
+
+### Q: 为什么没有配置搜索API密钥，系统仍然可以运行？
+
+A: 系统采用了**动态工具加载机制**和**优雅降级策略**。当检测到 `BOCHAI_API_KEY` 未配置时：
+- 搜索工具会被标记为不可用
+- 智能体会自动从工具列表中排除搜索工具
+- 用户尝试使用搜索功能时，会收到友好提示
+- 其他功能（天气、数学、时间、手写识别）不受影响
+
+这种设计确保了系统的健壮性和可用性。
+
+### Q: 如何启用搜索功能？
+
+A: 在 [.env](file://d:/GitHub-xiangmu/data-analysis-projects/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/langchain-project_v3/.env) 文件中添加：
+```
+BOCHAI_API_KEY=your_bochai_api_key_here
+```
+然后重启应用即可。
+
+## 贡献指南
+
+欢迎提交Issue和Pull Request来改进这个项目。
+
+## 许可证
+
+[MIT License](file:///d%3A/GitHub-xiangmu/data-analysis-projects/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/langchain-project_v3/LICENSE)

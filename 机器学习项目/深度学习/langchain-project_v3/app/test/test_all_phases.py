@@ -67,6 +67,8 @@ class TestFramework:
             self.print_result("和风天气API连接", False, f"异常: {str(e)}")
         
         # 测试智谱AI API
+        # 注意：此测试可能因速率限制而失败，但不影响实际使用
+        # 真正的业务逻辑在第四阶段智能体测试中验证
         try:
             from app.core.config import settings
             api_key = settings.ZHIPUAI_API_KEY
@@ -77,11 +79,13 @@ class TestFramework:
                 from openai import OpenAI
                 client = OpenAI(
                     api_key=api_key,
-                    base_url="https://open.bigmodel.cn/api/paas/v4"
+                    base_url="https://open.bigmodel.cn/api/paas/v4",
+                    max_retries=5,
+                    timeout=30.0
                 )
                 
                 response = client.chat.completions.create(
-                    model="glm-4",
+                    model=settings.ZHIPUAI_MODEL,
                     messages=[{"role": "user", "content": "你好"}],
                     max_tokens=10
                 )
@@ -91,7 +95,15 @@ class TestFramework:
                 else:
                     self.print_result("智谱AI API连接", False, "无响应内容")
         except Exception as e:
-            self.print_result("智谱AI API连接", False, f"异常: {str(e)}")
+            error_str = str(e)
+            if "429" in error_str or "rate limit" in error_str.lower():
+                # 速率限制是正常的，不影响实际使用
+                print(f"⚠️  智谱AI API速率限制（429）：免费模型有请求频率限制")
+                print(f"   这不影响实际使用，第四阶段智能体测试会验证完整功能")
+                self.print_result("智谱AI API连接", False, 
+                    f"速率限制（429）：免费模型有请求频率限制，但Agent已实现重试和降级机制")
+            else:
+                self.print_result("智谱AI API连接", False, f"异常: {error_str}")
     
     async def test_phase_2_core_services(self):
         """第二阶段：测试核心服务"""
@@ -362,23 +374,28 @@ class TestFramework:
         try:
             # 测试聊天端点 (使用v1版本路径)
             payload = {"message": "你好"}
-            response = requests.post(f"{self.api_base_url}/chat", json=payload, timeout=10)
+            # 增加超时时间到60秒，因为LLM调用可能需要较长时间
+            response = requests.post(f"{self.api_base_url}/chat", json=payload, timeout=60)
             if response.status_code == 200:
                 data = response.json()
                 if "response" in data:
                     self.print_result("聊天端点", True)
                 else:
                     self.print_result("聊天端点", False, "返回数据格式不正确")
+            elif response.status_code == 504:
+                self.print_result("聊天端点", False, "请求超时（504）：LLM响应较慢或遇到速率限制，请稍后重试")
             else:
                 self.print_result("聊天端点", False, f"HTTP状态码: {response.status_code}")
+        except requests.exceptions.Timeout:
+            self.print_result("聊天端点", False, "请求超时：LLM调用超过60秒，可能是速率限制或网络问题")
         except requests.exceptions.ConnectionError:
             self.print_result("聊天端点", False, "连接被拒绝，请确保服务正在运行")
         except Exception as e:
             self.print_result("聊天端点", False, f"异常: {str(e)}")
         
         try:
-            # 测试手写数字识别模型信息端点 (使用v1版本路径)
-            response = requests.get(f"{self.api_base_url}/digit-recognition/info", timeout=10)
+            # 测试手写数字识别模型信息端点 (修正路径)
+            response = requests.get(f"{self.base_url}/api/models/digit-recognition/info", timeout=10)
             if response.status_code == 200:
                 data = response.json()
                 if "model_name" in data and data["model_name"] == "LeNet-5bt":
@@ -394,8 +411,8 @@ class TestFramework:
             
         # 测试电商销售预测API端点（新增）
         try:
-            # 测试模型信息端点
-            response = requests.get(f"{self.api_base_url}/sales-prediction/info", timeout=10)
+            # 测试模型信息端点 (修正路径)
+            response = requests.get(f"{self.base_url}/api/models/sales-prediction/info", timeout=10)
             if response.status_code == 200:
                 data = response.json()
                 if "model_type" in data and data["model_type"] == "XGBoost":

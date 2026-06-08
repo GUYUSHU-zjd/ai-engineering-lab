@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"d:/GitHub-xiangmu/data-analysis-projects\" && rm -f .github/workflows/deploy.yml && echo \"Done removing old deploy workflow\")",
+      "Bash(sed -i 's|github\\\\.com/GUYUSHU-zjd/data-analysis-projects|github.com/GUYUSHU-zjd/ai-engineering-lab|g' docs/index.html README.md)",
+      "Bash(sed -i 's|guyushu-zjd\\\\.github\\\\.io/data-analysis-projects|guyushu-zjd.github.io/ai-engineering-lab|g' docs/index.html README.md)",
+      "Bash(git lfs *)",
+      "Bash(git ls-tree *)",
+      "Bash(git diff-tree *)",
+      "Bash(rmdir \"机器学习项目/深度学习/技术回答助手\\(RAG系统\\)/rag-main/examples/rag_event_ingest/data/videos\")",
+      "Bash(rmdir \"机器学习项目/深度学习/技术回答助手\\(RAG系统\\)/rag-main/examples/rag_event_ingest/data/documents\")",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "additionalDirectories": [
+      "d:\\GitHub-xiangmu\\data-analysis-projects\\.github\\workflows"
+    ]
+  }
+}

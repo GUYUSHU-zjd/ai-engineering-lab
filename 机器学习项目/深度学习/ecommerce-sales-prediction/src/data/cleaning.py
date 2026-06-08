@@ -101,6 +101,16 @@ def validate_primary_key(data, key):
     Returns:
         bool: 主键是否唯一
     """
+    # 确保key是列表格式以便统一处理
+    if isinstance(key, str):
+        key = [key]
+    
+    # 检查列是否存在
+    missing_cols = [col for col in key if col not in data.columns]
+    if missing_cols:
+        print(f"错误: 以下列在数据中不存在: {missing_cols}")
+        return False
+    
     result = data.duplicated(subset=key)
     if result.any():
         print(f"警告: 主键 {key} 不唯一，存在 {result.sum()} 个重复值")

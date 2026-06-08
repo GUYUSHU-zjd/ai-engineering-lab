@@ -15,7 +15,7 @@ from app.core.config import settings
 
 # 创建FastAPI应用
 app = FastAPI(
-    title="智能天气助手API",
+    title="智能助手API",
     description="基于LangChain和智谱AI的智能天气查询系统。提供天气查询、网络搜索和智能对话功能的API服务。",
     version=settings.APP_VERSION,
     docs_url="/docs",
