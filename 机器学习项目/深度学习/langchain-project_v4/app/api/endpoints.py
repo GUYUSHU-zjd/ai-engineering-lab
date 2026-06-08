@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 # 导入模型API端点
 from app.api.model_endpoints import router as model_router, sales_prediction_router
+# 导入RAG文档管理端点
+from app.api.rag_endpoints import router as rag_router
 
 # 创建API路由
 router = APIRouter()
@@ -126,6 +128,15 @@ async def tools_status():
             "description": "基于XGBoost模型的电商销售预测"
         })
 
+    # RAG 文档检索工具
+    if not any(t.name == "retrieve_documents" for t in tools):
+        unavailable_tools.append({
+            "name": "retrieve_documents",
+            "available": False,
+            "reason": "FAISS 依赖未安装或工具加载失败",
+            "description": "从已上传文档中检索相关内容"
+        })
+
     return {
         "llm_core": {
             "provider": "智谱AI (ZhipuAI)",
@@ -204,6 +215,7 @@ async def health_check():
 # 先将模型相关路由注册到v1版本下
 v1_router.include_router(model_router)
 v1_router.include_router(sales_prediction_router)
+v1_router.include_router(rag_router)
 
 # 再注册v1路由器到主路由器
 router.include_router(v1_router)

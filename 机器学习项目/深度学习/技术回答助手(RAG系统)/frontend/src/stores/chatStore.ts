@@ -23,13 +23,9 @@ function genId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-const DEMO_TITLES = [
-  "LangChain Agent 创建",
-  "LCEL 用法",
-  "RAG 实现方案",
-  "Prompt 模板设计",
-  "工具调用",
-];
+function defaultTitle(): string {
+  return `新对话 ${new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}`;
+}
 
 export const useChatStore = create<ChatState>((set, get) => ({
   conversations: [],
@@ -44,7 +40,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   newConversation: (domain) => {
     const id = genId();
-    const title = DEMO_TITLES[Math.floor(Math.random() * DEMO_TITLES.length)];
+    const title = defaultTitle();
     const conv: Conversation = {
       id, title, domain, messages: [],
       createdAt: Date.now(), updatedAt: Date.now(),

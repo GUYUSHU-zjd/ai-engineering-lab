@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     WEATHER_CACHE_TTL: int = Field(600, description="天气缓存TTL（秒）")
     SEARCH_CACHE_TTL: int = Field(300, description="搜索缓存TTL（秒）")
 
+    # RAG 文档问答配置
+    RAG_CHUNK_SIZE: int = Field(500, description="文档切分块大小")
+    RAG_CHUNK_OVERLAP: int = Field(50, description="文档切分重叠大小")
+    RAG_TOP_K: int = Field(5, description="检索返回片段数")
+
     # 安全配置
     SECRET_KEY: str = Field("change-me-in-production", description="JWT签名密钥")
     ALGORITHM: str = Field("HS256", description="JWT签名算法")

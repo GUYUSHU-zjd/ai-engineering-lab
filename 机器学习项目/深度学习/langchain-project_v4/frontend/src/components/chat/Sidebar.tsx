@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DocumentManager } from './DocumentManager';
 
 interface SidebarProps { onSend: (text: string) => void; }
 
@@ -73,6 +74,7 @@ export function Sidebar({ onSend }: SidebarProps) {
           )}
         </div>
       ))}
+      <DocumentManager />
     </aside>
   );
 }

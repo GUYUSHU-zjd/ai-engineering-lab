@@ -75,7 +75,9 @@ async def api_info():
                     "health": f"{settings.API_PREFIX}/v1/health",
                     "tools_status": f"{settings.API_PREFIX}/v1/tools/status",
                     "digit_recognition": f"{settings.API_PREFIX}/v1/digit-recognition/predict",
-                    "sales_prediction": f"{settings.API_PREFIX}/v1/sales-prediction/predict"
+                    "sales_prediction": f"{settings.API_PREFIX}/v1/sales-prediction/predict",
+                    "documents_upload": f"{settings.API_PREFIX}/v1/documents/upload",
+                    "documents_status": f"{settings.API_PREFIX}/v1/documents/status"
                 }
             }
         },

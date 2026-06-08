@@ -18,25 +18,45 @@
   }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { @apply bg-slate-300 dark:bg-slate-700 rounded; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  .dark ::-webkit-scrollbar-thumb { background: #334155; }
 }
 
 @layer components {
   .glass {
-    @apply bg-white/60 dark:bg-slate-900/55 backdrop-blur-[16px]
-           border border-white/50 dark:border-white/10
-           shadow-[0_4px_24px_rgba(0,0,0,0.06)];
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    border-radius: 16px;
   }
+  .dark .glass {
+    background: rgba(15, 20, 40, 0.55);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
   .glass-strong {
-    @apply bg-white/78 dark:bg-slate-900/72 backdrop-blur-[24px]
-           border border-white/50 dark:border-white/10
-           shadow-md;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+    border-radius: 16px;
   }
+  .dark .glass-strong {
+    background: rgba(25, 32, 50, 0.72);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
   .gradient-brand {
-    @apply bg-gradient-to-br from-primary-500 to-accent-500;
+    background-image: linear-gradient(135deg, var(--color-primary, #6366f1) 0%, #a855f7 100%);
   }
   .gradient-text {
-    @apply bg-gradient-to-br from-primary-500 to-accent-500 bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, var(--color-primary, #6366f1) 0%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
 
@@ -45,10 +65,12 @@
 .katex { font-size: 1.05em; }
 
 /* Markdown code blocks */
-pre code { @apply text-sm leading-relaxed; }
-code { @apply bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded text-sm font-mono; }
-pre { @apply bg-black/3 dark:bg-white/5 backdrop-blur rounded-lg p-3 overflow-x-auto my-2 border border-slate-200/50 dark:border-white/5; }
-pre code { @apply bg-transparent p-0; }
+pre code { font-size: 0.875rem; line-height: 1.625; }
+code { background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px; font-size: 0.875rem; font-family: 'JetBrains Mono', 'Consolas', monospace; }
+.dark code { background: rgba(255,255,255,0.1); }
+pre { background: rgba(0,0,0,0.03); backdrop-filter: blur(4px); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; border: 1px solid rgba(0,0,0,0.06); }
+.dark pre { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.05); }
+pre code { background: transparent; padding: 0; }
 
 /* Streaming cursor — soft pulse */
 @keyframes pulse-cursor {
@@ -63,5 +85,6 @@ pre code { @apply bg-transparent p-0; }
   margin-left: 2px;
   vertical-align: text-bottom;
   animation: pulse-cursor 1.2s ease-in-out infinite;
-  @apply text-slate-400 dark:text-slate-500;
+  color: #94a3b8;
 }
+.dark .stream-cursor { color: #64748b; }

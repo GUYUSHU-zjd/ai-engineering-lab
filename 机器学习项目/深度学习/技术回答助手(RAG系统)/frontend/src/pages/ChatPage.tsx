@@ -2,41 +2,43 @@ import { useEffect, useRef, useState } from "react";
 import { ChatMessage } from "../components/chat/ChatMessage";
 import { MessageInput } from "../components/chat/MessageInput";
 import { StreamingIndicator } from "../components/chat/StreamingIndicator";
-import { Citations } from "../components/chat/Citations";
+import { Welcome } from "../components/chat/Welcome";
 import { useChatStore } from "../stores/chatStore";
 import { useStreamResponse } from "../hooks/useStreamResponse";
+import { useDomains } from "../api/useDomains";
 import type { Message, SourceInfo } from "../types";
 
-export function ChatPage() {
+interface Props {
+  onSourcesChange: (sources: SourceInfo[]) => void;
+}
+
+export function ChatPage({ onSourcesChange }: Props) {
   const store = useChatStore();
   const active = store.getActive();
   const messages = active?.messages || [];
   const { send } = useStreamResponse();
-
+  const { domains } = useDomains();
   const [stage, setStage] = useState({ name: "", msg: "" });
-  const [showCitations, setShowCitations] = useState(false);
-  const [citSources, setCitSources] = useState<SourceInfo[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // 自动滚动
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // 无活跃会话时自动创建
   useEffect(() => {
-    if (!store.activeId) {
-      store.newConversation(store.domain);
-    }
+    if (!store.activeId) store.newConversation(store.domain);
   }, [store.activeId]);
 
   const handleSend = async (text: string) => {
     let convId = store.activeId;
-    if (!convId) {
-      convId = store.newConversation(store.domain);
+    if (!convId) convId = store.newConversation(store.domain);
+
+    // 首次对话 → 用前15字自动命名
+    if (active && active.title.startsWith("新对话") && active.messages.length === 0) {
+      const title = text.slice(0, 18).replace(/\n/g, " ");
+      active.title = title;
     }
 
-    // 用户消息
     const userMsg: Message = {
       id: Date.now().toString(36),
       role: "user",
@@ -45,7 +47,6 @@ export function ChatPage() {
     };
     store.addMessage(convId, userMsg);
 
-    // 助手消息（占位）
     const assistantMsg: Message = {
       id: (Date.now() + 1).toString(36),
       role: "assistant",
@@ -54,10 +55,10 @@ export function ChatPage() {
     };
     store.addMessage(convId, assistantMsg);
     store.setStreaming(true);
-    setStage({ name: "retrieving", msg: "检索相关文档..." });
+    setStage({ name: "retrieving", msg: "检索相关文档…" });
 
     let fullContent = "";
-    const sources: SourceInfo[] = [];
+    let caughtSources: SourceInfo[] = [];
 
     await send(
       {
@@ -68,22 +69,19 @@ export function ChatPage() {
         conversation_id: convId,
         agentic: store.agentic,
       },
-      // onToken
       (token) => {
         fullContent += token;
         store.updateLastAssistant(convId, fullContent);
       },
-      // onStage
       (name, msg) => setStage({ name, msg }),
-      // onDone
       () => {
-        store.updateLastAssistant(convId, fullContent, sources);
+        store.updateLastAssistant(convId, fullContent, caughtSources);
+        if (caughtSources.length > 0) onSourcesChange(caughtSources);
         store.setStreaming(false);
         setStage({ name: "", msg: "" });
       },
-      // onError
       (err) => {
-        store.updateLastAssistant(convId, `❌ 错误: ${err}`, sources);
+        store.updateLastAssistant(convId, `请求失败，请重试\n\n> ${err}`, caughtSources);
         store.setStreaming(false);
         setStage({ name: "", msg: "" });
       }
@@ -92,56 +90,31 @@ export function ChatPage() {
 
   return (
     <div className="h-full flex flex-col">
-      {/* 消息列表 */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-5">
-        {messages.length === 0 && (
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center space-y-4">
-              <p className="text-4xl">🤖</p>
-              <p className="text-text-secondary">输入技术问题开始对话</p>
-              <div className="flex flex-wrap gap-2 justify-center">
-                {["什么是 LCEL？", "如何创建 Agent？", "RAG 如何实现？"].map(
-                  (q) => (
-                    <button
-                      key={q}
-                      onClick={() => handleSend(q)}
-                      className="text-xs bg-bg-secondary border border-bg-card px-3 py-1.5 rounded-lg hover:border-accent-primary transition-colors"
-                    >
-                      {q}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
+      <div className="flex-1 overflow-y-auto">
+        {messages.length === 0 ? (
+          <Welcome domain={store.domain} domains={domains} onSend={handleSend} />
+        ) : (
+          <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+            {messages.map((msg) => (
+              <ChatMessage
+                key={msg.id}
+                message={msg}
+                onSourceClick={(sources) => sources && onSourcesChange(sources)}
+              />
+            ))}
+            {store.streaming && stage.name && (
+              <StreamingIndicator stage={stage.name} message={stage.msg} />
+            )}
+            <div ref={bottomRef} />
           </div>
         )}
-
-        {messages.map((msg) => (
-          <ChatMessage key={msg.id} message={msg} />
-        ))}
-
-        {/* 流式阶段指示 */}
-        {store.streaming && stage.name && (
-          <StreamingIndicator stage={stage.name} message={stage.msg} />
-        )}
-
-        <div ref={bottomRef} />
       </div>
 
-      {/* 输入区 */}
-      <div className="shrink-0 border-t border-bg-card bg-bg-secondary p-4">
-        <MessageInput
-          onSend={handleSend}
-          disabled={store.streaming}
-        />
+      <div className="shrink-0 border-t border-border-subtle bg-surface-raised/80 backdrop-blur-sm">
+        <div className="max-w-3xl mx-auto px-4 py-3">
+          <MessageInput onSend={handleSend} disabled={store.streaming} />
+        </div>
       </div>
-
-      {/* 引用面板 */}
-      <Citations
-        sources={citSources}
-        visible={showCitations}
-        onClose={() => setShowCitations(false)}
-      />
     </div>
   );
 }

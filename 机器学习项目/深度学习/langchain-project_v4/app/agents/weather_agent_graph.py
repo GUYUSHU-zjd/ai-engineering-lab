@@ -111,6 +111,21 @@ def build_tools():
         unavailable_tools.append(f"销售预测（{str(e)}）")
         logger.warning(f"⚠ 销售预测工具加载失败: {e}")
 
+    # 7. RAG 文档检索工具 - 需要 FAISS 索引
+    try:
+        from app.tools.retrieval_tool import retrieval_tool
+        from app.services.rag_service import rag_service
+
+        tools.append(retrieval_tool)
+        status = rag_service.get_status()
+        if status["indexed"]:
+            logger.info(f"✓ RAG 文档检索工具已加载（{status['total_chunks']} 个片段）")
+        else:
+            logger.info("✓ RAG 文档检索工具已加载（暂无索引，等待文档上传）")
+    except Exception as e:
+        unavailable_tools.append(f"RAG 文档检索（{str(e)}）")
+        logger.warning(f"⚠ RAG 文档检索工具加载失败: {e}")
+
     # 打印工具加载总结
     logger.info(f"\n{'='*60}")
     logger.info(f"工具加载完成统计:")
@@ -213,13 +228,27 @@ class GraphAgent:
                   或 {"type": "done"}
         """
         config = {"configurable": {"thread_id": thread_id}}
-        input_messages = [HumanMessage(content=query)]
+
+        # 构建输入消息：当知识库有文档时，引导 LLM 优先检索
+        from app.services.rag_service import rag_service
+        rag_status = rag_service.get_status()
+        messages = [HumanMessage(content=query)]
+        if rag_status["indexed"]:
+            from langchain_core.messages import SystemMessage
+            file_list = "、".join(rag_status["files"].keys())
+            sys_msg = SystemMessage(content=(
+                f"知识库中已上传以下文档：{file_list}。"
+                "当用户的问题涉及这些文档的内容时，你必须先调用 retrieve_documents 工具检索，"
+                "然后基于检索结果回答。禁止在未检索的情况下猜测文档内容。"
+                "如果用户问题与文档无关（如天气、计算），则正常使用其他工具或直接回答。"
+            ))
+            messages.insert(0, sys_msg)
 
         try:
             token_count = 0
 
             async for event in self.graph.astream_events(
-                {"messages": input_messages}, config, version="v2"
+                {"messages": messages}, config, version="v2"
             ):
                 kind = event.get("event")
 
@@ -243,7 +272,7 @@ class GraphAgent:
 
             # 兜底：如果流式没有产出任何 token（LLM 不支持流式），用最终结果
             if token_count == 0:
-                result = await self.graph.ainvoke({"messages": input_messages}, config)
+                result = await self.graph.ainvoke({"messages": messages}, config)
                 for message in reversed(result["messages"]):
                     if isinstance(message, AIMessage) and message.content:
                         yield {"type": "token", "content": message.content}
@@ -267,22 +296,21 @@ class GraphAgent:
                 yield {"type": "done"}
 
     async def run(self, query: str) -> str:
-        """
-        运行智能体对话
-        
-        工作流程：
-        1. LLM分析用户意图
-        2. 如果需要工具且工具可用，调用工具
-        3. 如果工具不可用或不需要工具，LLM直接回答
-        4. 确保始终有响应返回
-        """
         try:
-            # 构造输入
             config = {"configurable": {"thread_id": "1"}}
-            input_messages = [HumanMessage(content=query)]
-            
-            # 执行图
-            result = await self.graph.ainvoke({"messages": input_messages}, config)
+            from app.services.rag_service import rag_service
+            rag_status = rag_service.get_status()
+            messages = [HumanMessage(content=query)]
+            if rag_status["indexed"]:
+                from langchain_core.messages import SystemMessage
+                file_list = "、".join(rag_status["files"].keys())
+                messages.insert(0, SystemMessage(content=(
+                    f"知识库中已上传以下文档：{file_list}。"
+                    "当用户的问题涉及这些文档的内容时，你必须先调用 retrieve_documents 工具检索，"
+                    "然后基于检索结果回答。禁止在未检索的情况下猜测文档内容。"
+                )))
+
+            result = await self.graph.ainvoke({"messages": messages}, config)
             
             # 返回最后一条AI消息
             for message in reversed(result["messages"]):

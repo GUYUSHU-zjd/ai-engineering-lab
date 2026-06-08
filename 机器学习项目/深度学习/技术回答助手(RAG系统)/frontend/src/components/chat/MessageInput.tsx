@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect, type KeyboardEvent } from "react";
 
+const MAX_LENGTH = 4096;
+
 interface Props {
   onSend: (text: string) => void;
   disabled?: boolean;
-  placeholder?: string;
 }
 
-export function MessageInput({ onSend, disabled, placeholder }: Props) {
+export function MessageInput({ onSend, disabled }: Props) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -19,7 +20,6 @@ export function MessageInput({ onSend, disabled, placeholder }: Props) {
     if (!trimmed || disabled) return;
     onSend(trimmed);
     setText("");
-    // 重置高度
     if (inputRef.current) inputRef.current.style.height = "auto";
   };
 
@@ -30,39 +30,68 @@ export function MessageInput({ onSend, disabled, placeholder }: Props) {
     }
   };
 
+  const charCount = text.length;
+  const isNearLimit = charCount > MAX_LENGTH * 0.85;
+
   return (
-    <div className="flex items-end gap-3">
-      <textarea
-        ref={inputRef}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          // 自动增高
-          const el = e.target;
-          el.style.height = "auto";
-          el.style.height = Math.min(el.scrollHeight, 200) + "px";
-        }}
-        onKeyDown={onKeyDown}
-        placeholder={placeholder || "输入技术问题… (Enter 发送, Shift+Enter 换行)"}
-        disabled={disabled}
-        rows={1}
-        className="flex-1 resize-none bg-bg-primary border border-bg-card rounded-xl px-4 py-3 text-sm text-text-primary placeholder-text-secondary outline-none focus:border-accent-primary transition-colors disabled:opacity-50"
-      />
-      <button
-        onClick={send}
-        disabled={disabled || !text.trim()}
-        className="shrink-0 bg-accent-primary hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl px-5 py-3 text-sm font-medium transition-colors"
-      >
-        {disabled ? (
-          <span className="flex gap-1">
-            <span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce" />
-            <span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce [animation-delay:0.2s]" />
-            <span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce [animation-delay:0.4s]" />
-          </span>
-        ) : (
-          "发送"
-        )}
-      </button>
+    <div className="space-y-2">
+      <div className="flex items-end gap-2.5">
+        <textarea
+          ref={inputRef}
+          value={text}
+          onChange={(e) => {
+            if (e.target.value.length <= MAX_LENGTH) setText(e.target.value);
+            const el = e.target;
+            el.style.height = "auto";
+            el.style.height = Math.min(el.scrollHeight, 160) + "px";
+          }}
+          onKeyDown={onKeyDown}
+          placeholder="输入问题… Enter 发送 · Shift+Enter 换行"
+          disabled={disabled}
+          rows={1}
+          maxLength={MAX_LENGTH}
+          className="flex-1 resize-none bg-surface-input border border-border-subtle rounded-xl px-4 py-2.5
+                     text-sm text-text-primary placeholder-text-muted
+                     outline-none focus:border-accent-gold/40 focus:ring-1 focus:ring-accent-gold/20
+                     transition-all duration-200 disabled:opacity-40 font-sans"
+        />
+        <button
+          onClick={send}
+          disabled={disabled || !text.trim()}
+          className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200 ${
+            disabled || !text.trim()
+              ? "bg-surface-card text-text-muted border border-border-subtle cursor-not-allowed"
+              : "bg-accent-gold/15 text-accent-gold border border-accent-gold/25 hover:bg-accent-gold/20 hover:border-accent-gold/40 active:scale-95"
+          }`}
+        >
+          {disabled ? (
+            <span className="flex gap-0.5">
+              <span className="w-1 h-1 bg-text-muted rounded-full animate-pulse-dot" />
+              <span className="w-1 h-1 bg-text-muted rounded-full animate-pulse-dot" style={{ animationDelay: "0.2s" }} />
+              <span className="w-1 h-1 bg-text-muted rounded-full animate-pulse-dot" style={{ animationDelay: "0.4s" }} />
+            </span>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2 8l12-6-6 12-2-4-4-2z" fill="currentColor" />
+              <path d="M8 2l-2 8 4-2 2 2V2z" fill="rgba(0,0,0,0.15)" />
+            </svg>
+          )}
+        </button>
+      </div>
+
+      {/* 底部信息 */}
+      <div className="flex items-center justify-between px-1">
+        <span className="text-2xs text-text-muted">
+          Shift+Enter 换行 · 基于文档生成 · 答案仅供参考
+        </span>
+        <span
+          className={`text-2xs font-mono transition-colors ${
+            isNearLimit ? "text-accent-gold" : "text-text-muted"
+          }`}
+        >
+          {charCount}/{MAX_LENGTH}
+        </span>
+      </div>
     </div>
   );
 }
